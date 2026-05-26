@@ -1,0 +1,228 @@
+import 'package:flutter/material.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+
+/// ⚙️ Provider إعدادات الأدمن - التحكم المركزي في كل حاجة
+/// Admin Settings Provider - Central control for everything
+class AdminSettingsProvider extends ChangeNotifier {
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+
+  // 🏪 إعدادات المطعم
+  Map<String, dynamic> _restaurantSettings = {};
+  Map<String, dynamic> get restaurantSettings => _restaurantSettings;
+
+  // 💳 إعدادات الدفع
+  Map<String, dynamic> _paymentSettings = {};
+  Map<String, dynamic> get paymentSettings => _paymentSettings;
+
+  // 🚚 إعدادات التوصيل
+  Map<String, dynamic> _deliverySettings = {};
+  Map<String, dynamic> get deliverySettings => _deliverySettings;
+
+  // 🎨 إعدادات التصميم
+  Map<String, dynamic> _themeSettings = {};
+  Map<String, dynamic> get themeSettings => _themeSettings;
+
+  // 🔔 إعدادات الإشعارات
+  Map<String, dynamic> _notificationSettings = {};
+  Map<String, dynamic> get notificationSettings => _notificationSettings;
+
+  bool _isLoading = false;
+  bool get isLoading => _isLoading;
+
+  /// 🔄 تحميل كل الإعدادات
+  Future<void> loadSettings() async {
+    _isLoading = true;
+    notifyListeners();
+
+    try {
+      final doc = await _firestore.collection('settings').doc('general').get();
+      if (doc.exists) {
+        final data = doc.data() ?? {};
+        _restaurantSettings = data['restaurant'] ?? {};
+        _paymentSettings = data['payment'] ?? {};
+        _deliverySettings = data['delivery'] ?? {};
+        _themeSettings = data['theme'] ?? {};
+        _notificationSettings = data['notifications'] ?? {};
+      }
+    } catch (e) {
+      print('Error loading settings: \$e');
+    }
+
+    _isLoading = false;
+    notifyListeners();
+  }
+
+  /// 💾 حفظ الإعدادات
+  Future<bool> saveSettings() async {
+    try {
+      await _firestore.collection('settings').doc('general').set({
+        'restaurant': _restaurantSettings,
+        'payment': _paymentSettings,
+        'delivery': _deliverySettings,
+        'theme': _themeSettings,
+        'notifications': _notificationSettings,
+        'updatedAt': FieldValue.serverTimestamp(),
+        'updatedBy': 'admin',
+      }, SetOptions(merge: true));
+
+      notifyListeners();
+      return true;
+    } catch (e) {
+      print('Error saving settings: \$e');
+      return false;
+    }
+  }
+
+  /// 🏪 تحديث إعدادات المطعم
+  void updateRestaurantSettings(Map<String, dynamic> settings) {
+    _restaurantSettings = {..._restaurantSettings, ...settings};
+    notifyListeners();
+  }
+
+  /// 💳 تحديث إعدادات الدفع
+  void updatePaymentSettings(Map<String, dynamic> settings) {
+    _paymentSettings = {..._paymentSettings, ...settings};
+    notifyListeners();
+  }
+
+  /// 🚚 تحديث إعدادات التوصيل
+  void updateDeliverySettings(Map<String, dynamic> settings) {
+    _deliverySettings = {..._deliverySettings, ...settings};
+    notifyListeners();
+  }
+
+  /// 🎨 تحديث إعدادات التصميم
+  void updateThemeSettings(Map<String, dynamic> settings) {
+    _themeSettings = {..._themeSettings, ...settings};
+    notifyListeners();
+  }
+
+  /// 🔔 تحديث إعدادات الإشعارات
+  void updateNotificationSettings(Map<String, dynamic> settings) {
+    _notificationSettings = {..._notificationSettings, ...settings};
+    notifyListeners();
+  }
+
+  /// 🏪 تغيير اسم المطعم
+  void setRestaurantName(String name, {String? nameEn}) {
+    _restaurantSettings['name'] = name;
+    if (nameEn != null) _restaurantSettings['nameEn'] = nameEn;
+    notifyListeners();
+  }
+
+  /// 🍕 تغيير نوع المطعم
+  void setRestaurantType(String type) {
+    _restaurantSettings['type'] = type;
+    notifyListeners();
+  }
+
+  /// 🎨 تغيير الألوان
+  void setPrimaryColor(String colorHex) {
+    _themeSettings['primaryColor'] = colorHex;
+    notifyListeners();
+  }
+
+  /// 💳 تفعيل/تعطيل طريقة دفع
+  void togglePaymentMethod(String methodId, bool isActive) {
+    if (_paymentSettings['methods'] == null) {
+      _paymentSettings['methods'] = {};
+    }
+    _paymentSettings['methods'][methodId] = isActive;
+    notifyListeners();
+  }
+
+  /// 📱 تحديث رقم محفظة
+  void setWalletNumber(String methodId, String phoneNumber) {
+    if (_paymentSettings['walletNumbers'] == null) {
+      _paymentSettings['walletNumbers'] = {};
+    }
+    _paymentSettings['walletNumbers'][methodId] = phoneNumber;
+    notifyListeners();
+  }
+
+  /// 🚚 تحديث رسوم التوصيل
+  void setDeliveryFee(double fee) {
+    _deliverySettings['fee'] = fee;
+    notifyListeners();
+  }
+
+  /// 📍 تحديث مناطق التوصيل
+  void setDeliveryAreas(List<String> areas) {
+    _deliverySettings['areas'] = areas;
+    notifyListeners();
+  }
+
+  /// ⏱️ تحديث وقت التوصيل
+  void setDeliveryTime(int minutes) {
+    _deliverySettings['estimatedMinutes'] = minutes;
+    notifyListeners();
+  }
+
+  /// 🖼️ تحديث اللوجو
+  void setLogoUrl(String url) {
+    _restaurantSettings['logoUrl'] = url;
+    notifyListeners();
+  }
+
+  /// 📞 تحديث أرقام التواصل
+  void setContactInfo({String? phone, String? whatsapp, String? email}) {
+    if (phone != null) _restaurantSettings['phone'] = phone;
+    if (whatsapp != null) _restaurantSettings['whatsapp'] = whatsapp;
+    if (email != null) _restaurantSettings['email'] = email;
+    notifyListeners();
+  }
+
+  /// 🏦 تحديث بيانات البنك
+  void setBankDetails(Map<String, String> details) {
+    _paymentSettings['bankDetails'] = details;
+    notifyListeners();
+  }
+
+  /// 🔔 تفعيل/تعطيل الإشعارات
+  void toggleNotification(String type, bool enabled) {
+    if (_notificationSettings['types'] == null) {
+      _notificationSettings['types'] = {};
+    }
+    _notificationSettings['types'][type] = enabled;
+    notifyListeners();
+  }
+
+  /// 📝 الحصول على اسم المطعم
+  String get restaurantName => _restaurantSettings['name'] ?? 'مطعمي';
+  String get restaurantNameEn => _restaurantSettings['nameEn'] ?? 'My Restaurant';
+  String get restaurantType => _restaurantSettings['type'] ?? 'مطعم';
+  String get logoUrl => _restaurantSettings['logoUrl'] ?? '';
+
+  /// 💳 هل طريقة الدفع مفعلة؟
+  bool isPaymentMethodActive(String methodId) {
+    final methods = _paymentSettings['methods'] as Map<String, dynamic>?;
+    return methods?[methodId] ?? true;
+  }
+
+  /// 📱 رقم المحفظة
+  String? getWalletNumber(String methodId) {
+    final numbers = _paymentSettings['walletNumbers'] as Map<String, dynamic>?;
+    return numbers?[methodId] as String?;
+  }
+
+  /// 🚚 رسوم التوصيل
+  double get deliveryFee => (_deliverySettings['fee'] as num?)?.toDouble() ?? 15.0;
+  int get deliveryTime => (_deliverySettings['estimatedMinutes'] as num?)?.toInt() ?? 45;
+  List<String> get deliveryAreas {
+    final areas = _deliverySettings['areas'];
+    if (areas is List) return areas.cast<String>();
+    return [];
+  }
+
+  /// 🎨 الألوان
+  Color get primaryColor {
+    final hex = _themeSettings['primaryColor'] as String?;
+    if (hex != null) {
+      return Color(int.parse(hex.replaceFirst('#', '0xFF')));
+    }
+    return Color(0xFF6C63FF);
+  }
+
+  /// 🏦 بيانات البنك
+  Map<String, dynamic>? get bankDetails => _paymentSettings['bankDetails'] as Map<String, dynamic>?;
+}

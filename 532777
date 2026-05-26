@@ -1,0 +1,247 @@
+import 'package:flutter/material.dart';
+import 'app_colors.dart';
+import 'app_text_styles.dart';
+
+class AppAccessibility {
+  AppAccessibility._();
+
+  // ============================================
+  // SEMANTICS LABELS
+  // ============================================
+  static String getSemanticLabel(String label, {String? hint}) {
+    return hint != null ? '$label, $hint' : label;
+  }
+
+  // ============================================
+  // ACCESSIBLE BUTTON
+  // ============================================
+  static Widget accessibleButton({
+    required Widget child,
+    required String label,
+    String? hint,
+    VoidCallback? onTap,
+  }) {
+    return Semantics(
+      button: true,
+      label: getSemanticLabel(label, hint: hint),
+      child: InkWell(
+        onTap: onTap,
+        child: child,
+      ),
+    );
+  }
+
+  // ============================================
+  // ACCESSIBLE IMAGE
+  // ============================================
+  static Widget accessibleImage({
+    required Widget child,
+    required String label,
+    bool isDecorative = false,
+  }) {
+    if (isDecorative) {
+      return Semantics(
+        image: true,
+        label: label,
+        child: ExcludeSemantics(child: child),
+      );
+    }
+    return Semantics(
+      image: true,
+      label: label,
+      child: child,
+    );
+  }
+
+  // ============================================
+  // ACCESSIBLE TEXT FIELD
+  // ============================================
+  static Widget accessibleTextField({
+    required Widget child,
+    required String label,
+    String? hint,
+    bool isRequired = false,
+  }) {
+    return Semantics(
+      textField: true,
+      label: getSemanticLabel(label, hint: hint),
+      child: child,
+    );
+  }
+
+  // ============================================
+  // HIGH CONTRAST MODE
+  // ============================================
+  static ThemeData getHighContrastTheme(bool isDark) {
+    if (isDark) {
+      return ThemeData.dark().copyWith(
+        colorScheme: const ColorScheme.dark(
+          primary: Colors.yellow,
+          onPrimary: Colors.black,
+          secondary: Colors.cyan,
+          onSecondary: Colors.black,
+          surface: Colors.black,
+          onSurface: Colors.white,
+          background: Colors.black,
+          onBackground: Colors.white,
+          error: Colors.red,
+          onError: Colors.white,
+        ),
+        textTheme: Typography.whiteMountainView.copyWith(
+          displayLarge: const TextStyle(fontSize: 32, fontWeight: FontWeight.bold, color: Colors.white),
+          displayMedium: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: Colors.white),
+          displaySmall: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.white),
+        ),
+      );
+    }
+    return ThemeData.light().copyWith(
+      colorScheme: const ColorScheme.light(
+        primary: Colors.blue,
+        onPrimary: Colors.white,
+        secondary: Colors.green,
+        onSecondary: Colors.white,
+        surface: Colors.white,
+        onSurface: Colors.black,
+        background: Colors.white,
+        onBackground: Colors.black,
+        error: Colors.red,
+        onError: Colors.white,
+      ),
+      textTheme: Typography.blackMountainView.copyWith(
+        displayLarge: const TextStyle(fontSize: 32, fontWeight: FontWeight.bold, color: Colors.black),
+        displayMedium: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: Colors.black),
+        displaySmall: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.black),
+      ),
+    );
+  }
+
+  // ============================================
+  // LARGE TEXT MODE
+  // ============================================
+  static TextTheme getLargeTextTheme(TextTheme base) {
+    return base.copyWith(
+      displayLarge: base.displayLarge?.copyWith(fontSize: 40),
+      displayMedium: base.displayMedium?.copyWith(fontSize: 36),
+      displaySmall: base.displaySmall?.copyWith(fontSize: 32),
+      headlineLarge: base.headlineLarge?.copyWith(fontSize: 32),
+      headlineMedium: base.headlineMedium?.copyWith(fontSize: 28),
+      headlineSmall: base.headlineSmall?.copyWith(fontSize: 24),
+      titleLarge: base.titleLarge?.copyWith(fontSize: 24),
+      titleMedium: base.titleMedium?.copyWith(fontSize: 20),
+      titleSmall: base.titleSmall?.copyWith(fontSize: 18),
+      bodyLarge: base.bodyLarge?.copyWith(fontSize: 20),
+      bodyMedium: base.bodyMedium?.copyWith(fontSize: 18),
+      bodySmall: base.bodySmall?.copyWith(fontSize: 16),
+      labelLarge: base.labelLarge?.copyWith(fontSize: 18),
+      labelMedium: base.labelMedium?.copyWith(fontSize: 16),
+      labelSmall: base.labelSmall?.copyWith(fontSize: 14),
+    );
+  }
+
+  // ============================================
+  // SCREEN READER ANNOUNCEMENTS
+  // ============================================
+  static void announce(BuildContext context, String message) {
+    SemanticsService.announce(message, TextDirection.ltr);
+  }
+
+  // ============================================
+  // FOCUS MANAGEMENT
+  // ============================================
+  static void requestFocus(BuildContext context, FocusNode focusNode) {
+    FocusScope.of(context).requestFocus(focusNode);
+  }
+
+  // ============================================
+  // ACCESSIBLE LIST
+  // ============================================
+  static Widget accessibleList({
+    required List<Widget> children,
+    required String label,
+    String? hint,
+  }) {
+    return Semantics(
+      container: true,
+      label: getSemanticLabel(label, hint: hint),
+      child: Column(children: children),
+    );
+  }
+
+  // ============================================
+  // ACCESSIBLE DIALOG
+  // ============================================
+  static Widget accessibleDialog({
+    required Widget child,
+    required String title,
+    String? content,
+  }) {
+    return Semantics(
+      dialog: true,
+      label: title,
+      child: AlertDialog(
+        title: Text(title),
+        content: content != null ? Text(content) : null,
+        actions: [child],
+      ),
+    );
+  }
+
+  // ============================================
+  // ACCESSIBLE SNACKBAR
+  // ============================================
+  static SnackBar accessibleSnackBar({
+    required String message,
+    String? actionLabel,
+    VoidCallback? onAction,
+  }) {
+    return SnackBar(
+      content: Semantics(
+        liveRegion: true,
+        child: Text(message),
+      ),
+      action: actionLabel != null
+          ? SnackBarAction(
+              label: actionLabel,
+              onPressed: onAction ?? () {},
+            )
+          : null,
+    );
+  }
+
+  // ============================================
+  // ACCESSIBLE PROGRESS
+  // ============================================
+  static Widget accessibleProgress({
+    required String label,
+    double? value,
+  }) {
+    return Semantics(
+      label: label,
+      value: value != null ? '${(value * 100).toInt()}%' : null,
+      child: value != null
+          ? LinearProgressIndicator(value: value)
+          : const CircularProgressIndicator(),
+    );
+  }
+
+  // ============================================
+  // REDUCED MOTION
+  // ============================================
+  static bool shouldReduceMotion(BuildContext context) {
+    return MediaQuery.of(context).disableAnimations;
+  }
+
+  // ============================================
+  // BOLD TEXT
+  // ============================================
+  static bool shouldUseBoldText(BuildContext context) {
+    return MediaQuery.of(context).boldText;
+  }
+
+  // ============================================
+  // HIGH CONTRAST
+  // ============================================
+  static bool shouldUseHighContrast(BuildContext context) {
+    return MediaQuery.of(context).highContrast;
+  }
+}

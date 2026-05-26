@@ -1,0 +1,543 @@
+import 'package:flutter/material.dart';
+import 'app_colors.dart';
+import 'app_text_styles.dart';
+import 'app_dimensions.dart';
+import 'app_animations.dart';
+
+// ============================================
+// CUSTOM BUTTONS
+// ============================================
+class AppButton extends StatelessWidget {
+  final String text;
+  final VoidCallback? onPressed;
+  final ButtonType type;
+  final ButtonSize size;
+  final IconData? icon;
+  final bool isLoading;
+  final bool isFullWidth;
+
+  const AppButton({
+    Key? key,
+    required this.text,
+    this.onPressed,
+    this.type = ButtonType.primary,
+    this.size = ButtonSize.medium,
+    this.icon,
+    this.isLoading = false,
+    this.isFullWidth = true,
+  }) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    final height = size == ButtonSize.small
+        ? AppDimensions.buttonHeightSmall
+        : size == ButtonSize.large
+            ? AppDimensions.buttonHeightLarge
+            : AppDimensions.buttonHeight;
+
+    final textStyle = size == ButtonSize.small
+        ? AppTextStyles.button.copyWith(fontSize: 12)
+        : size == ButtonSize.large
+            ? AppTextStyles.button.copyWith(fontSize: 16)
+            : AppTextStyles.button;
+
+    Widget buttonChild = isLoading
+        ? const SizedBox(
+            width: 20,
+            height: 20,
+            child: CircularProgressIndicator(
+              strokeWidth: 2,
+              valueColor: AlwaysStoppedAnimation<Color>(AppColors.white),
+            ),
+          )
+        : Row(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (icon != null) ...[
+                Icon(icon, size: AppDimensions.iconSizeMedium),
+                const SizedBox(width: AppDimensions.space2),
+              ],
+              Text(text, style: textStyle),
+            ],
+          );
+
+    switch (type) {
+      case ButtonType.primary:
+        return SizedBox(
+          width: isFullWidth ? double.infinity : null,
+          height: height,
+          child: ElevatedButton(
+            onPressed: isLoading ? null : onPressed,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.primary,
+              foregroundColor: AppColors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppDimensions.radiusFull),
+              ),
+              elevation: AppDimensions.elevationSmall,
+            ),
+            child: buttonChild,
+          ),
+        );
+      case ButtonType.secondary:
+        return SizedBox(
+          width: isFullWidth ? double.infinity : null,
+          height: height,
+          child: ElevatedButton(
+            onPressed: isLoading ? null : onPressed,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.secondary,
+              foregroundColor: AppColors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppDimensions.radiusFull),
+              ),
+              elevation: AppDimensions.elevationSmall,
+            ),
+            child: buttonChild,
+          ),
+        );
+      case ButtonType.outlined:
+        return SizedBox(
+          width: isFullWidth ? double.infinity : null,
+          height: height,
+          child: OutlinedButton(
+            onPressed: isLoading ? null : onPressed,
+            style: OutlinedButton.styleFrom(
+              foregroundColor: AppColors.primary,
+              side: const BorderSide(color: AppColors.primary),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppDimensions.radiusFull),
+              ),
+            ),
+            child: buttonChild,
+          ),
+        );
+      case ButtonType.text:
+        return SizedBox(
+          width: isFullWidth ? double.infinity : null,
+          height: height,
+          child: TextButton(
+            onPressed: isLoading ? null : onPressed,
+            style: TextButton.styleFrom(
+              foregroundColor: AppColors.primary,
+            ),
+            child: buttonChild,
+          ),
+        );
+      case ButtonType.error:
+        return SizedBox(
+          width: isFullWidth ? double.infinity : null,
+          height: height,
+          child: ElevatedButton(
+            onPressed: isLoading ? null : onPressed,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.error,
+              foregroundColor: AppColors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppDimensions.radiusFull),
+              ),
+              elevation: AppDimensions.elevationSmall,
+            ),
+            child: buttonChild,
+          ),
+        );
+      case ButtonType.success:
+        return SizedBox(
+          width: isFullWidth ? double.infinity : null,
+          height: height,
+          child: ElevatedButton(
+            onPressed: isLoading ? null : onPressed,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.success,
+              foregroundColor: AppColors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppDimensions.radiusFull),
+              ),
+              elevation: AppDimensions.elevationSmall,
+            ),
+            child: buttonChild,
+          ),
+        );
+    }
+  }
+}
+
+enum ButtonType { primary, secondary, outlined, text, error, success }
+enum ButtonSize { small, medium, large }
+
+// ============================================
+// CUSTOM CARD
+// ============================================
+class AppCard extends StatelessWidget {
+  final Widget child;
+  final EdgeInsets? padding;
+  final double? elevation;
+  final VoidCallback? onTap;
+  final Color? color;
+  final BorderRadius? borderRadius;
+
+  const AppCard({
+    Key? key,
+    required this.child,
+    this.padding,
+    this.elevation,
+    this.onTap,
+    this.color,
+    this.borderRadius,
+  }) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return Card(
+      elevation: elevation ?? AppDimensions.elevationSmall,
+      color: color ?? (isDark ? AppColors.surfaceDark : AppColors.surface),
+      shape: RoundedRectangleBorder(
+        borderRadius: borderRadius ?? BorderRadius.circular(AppDimensions.radiusMedium),
+      ),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: borderRadius ?? BorderRadius.circular(AppDimensions.radiusMedium),
+        child: Padding(
+          padding: padding ?? const EdgeInsets.all(AppDimensions.space4),
+          child: child,
+        ),
+      ),
+    );
+  }
+}
+
+// ============================================
+// FOOD CARD
+// ============================================
+class FoodCard extends StatelessWidget {
+  final String imageUrl;
+  final String name;
+  final String? description;
+  final double price;
+  final double? oldPrice;
+  final double rating;
+  final int reviewCount;
+  final VoidCallback? onTap;
+  final VoidCallback? onAddToCart;
+
+  const FoodCard({
+    Key? key,
+    required this.imageUrl,
+    required this.name,
+    this.description,
+    required this.price,
+    this.oldPrice,
+    required this.rating,
+    required this.reviewCount,
+    this.onTap,
+    this.onAddToCart,
+  }) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return AppCard(
+      onTap: onTap,
+      padding: EdgeInsets.zero,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Image
+          ClipRRect(
+            borderRadius: const BorderRadius.vertical(
+              top: Radius.circular(AppDimensions.radiusMedium),
+            ),
+            child: Image.network(
+              imageUrl,
+              height: AppDimensions.foodImageSizeLarge,
+              width: double.infinity,
+              fit: BoxFit.cover,
+              errorBuilder: (context, error, stackTrace) {
+                return Container(
+                  height: AppDimensions.foodImageSizeLarge,
+                  color: AppColors.gray200,
+                  child: const Icon(Icons.image, color: AppColors.gray400),
+                );
+              },
+            ),
+          ),
+          // Content
+          Padding(
+            padding: const EdgeInsets.all(AppDimensions.space3),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(name, style: AppTextStyles.foodName, maxLines: 1, overflow: TextOverflow.ellipsis),
+                if (description != null) ...[
+                  const SizedBox(height: AppDimensions.space1),
+                  Text(
+                    description!,
+                    style: AppTextStyles.caption,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+                const SizedBox(height: AppDimensions.space2),
+                Row(
+                  children: [
+                    // Rating
+                    Icon(Icons.star, size: 16, color: AppColors.ratingStar),
+                    const SizedBox(width: AppDimensions.space1),
+                    Text('$rating', style: AppTextStyles.rating),
+                    const SizedBox(width: AppDimensions.space1),
+                    Text('($reviewCount)', style: AppTextStyles.caption),
+                    const Spacer(),
+                    // Price
+                    if (oldPrice != null) ...[
+                      Text(
+                        '\$${oldPrice!.toStringAsFixed(2)}',
+                        style: AppTextStyles.priceOld,
+                      ),
+                      const SizedBox(width: AppDimensions.space1),
+                    ],
+                    Text(
+                      '\$${price.toStringAsFixed(2)}',
+                      style: AppTextStyles.price,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppDimensions.space2),
+                // Add to Cart Button
+                AppButton(
+                  text: 'Add to Cart',
+                  onPressed: onAddToCart,
+                  size: ButtonSize.small,
+                  icon: Icons.add_shopping_cart,
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ============================================
+// ORDER STATUS BADGE
+// ============================================
+class OrderStatusBadge extends StatelessWidget {
+  final String status;
+
+  const OrderStatusBadge({Key? key, required this.status}) : super(key: key);
+
+  Color get _statusColor {
+    switch (status.toLowerCase()) {
+      case 'pending':
+      case 'قيد الانتظار':
+        return AppColors.statusPending;
+      case 'preparing':
+      case 'جاري التحضير':
+        return AppColors.statusPreparing;
+      case 'ready':
+      case 'جاهز':
+        return AppColors.statusReady;
+      case 'out_for_delivery':
+      case 'خرج للتوصيل':
+        return AppColors.statusOutForDelivery;
+      case 'delivered':
+      case 'تم التوصيل':
+        return AppColors.statusDelivered;
+      case 'cancelled':
+      case 'ملغي':
+        return AppColors.statusCancelled;
+      default:
+        return AppColors.gray500;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppDimensions.space3,
+        vertical: AppDimensions.space1,
+      ),
+      decoration: BoxDecoration(
+        color: _statusColor,
+        borderRadius: BorderRadius.circular(AppDimensions.radiusFull),
+      ),
+      child: Text(
+        status,
+        style: AppTextStyles.status,
+      ),
+    );
+  }
+}
+
+// ============================================
+// LOADING SHIMMER
+// ============================================
+class ShimmerLoading extends StatelessWidget {
+  final double width;
+  final double height;
+  final BorderRadius? borderRadius;
+
+  const ShimmerLoading({
+    Key? key,
+    required this.width,
+    required this.height,
+    this.borderRadius,
+  }) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: width,
+      height: height,
+      decoration: BoxDecoration(
+        color: AppColors.gray200,
+        borderRadius: borderRadius ?? BorderRadius.circular(AppDimensions.radiusMedium),
+      ),
+    );
+  }
+}
+
+// ============================================
+// EMPTY STATE
+// ============================================
+class EmptyState extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String? subtitle;
+  final String? buttonText;
+  final VoidCallback? onButtonPressed;
+
+  const EmptyState({
+    Key? key,
+    required this.icon,
+    required this.title,
+    this.subtitle,
+    this.buttonText,
+    this.onButtonPressed,
+  }) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(AppDimensions.space6),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, size: AppDimensions.iconSizeXLarge, color: AppColors.gray300),
+            const SizedBox(height: AppDimensions.space4),
+            Text(title, style: AppTextStyles.headline5, textAlign: TextAlign.center),
+            if (subtitle != null) ...[
+              const SizedBox(height: AppDimensions.space2),
+              Text(subtitle!, style: AppTextStyles.body2, textAlign: TextAlign.center),
+            ],
+            if (buttonText != null && onButtonPressed != null) ...[
+              const SizedBox(height: AppDimensions.space6),
+              AppButton(
+                text: buttonText!,
+                onPressed: onButtonPressed,
+                type: ButtonType.primary,
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ============================================
+// SEARCH BAR
+// ============================================
+class AppSearchBar extends StatelessWidget {
+  final String hintText;
+  final TextEditingController? controller;
+  final ValueChanged<String>? onChanged;
+  final VoidCallback? onClear;
+
+  const AppSearchBar({
+    Key? key,
+    this.hintText = 'Search...',
+    this.controller,
+    this.onChanged,
+    this.onClear,
+  }) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return TextField(
+      controller: controller,
+      onChanged: onChanged,
+      decoration: InputDecoration(
+        hintText: hintText,
+        prefixIcon: const Icon(Icons.search),
+        suffixIcon: controller != null && controller!.text.isNotEmpty
+            ? IconButton(
+                icon: const Icon(Icons.clear),
+                onPressed: () {
+                  controller!.clear();
+                  onClear?.call();
+                },
+              )
+            : null,
+      ),
+    );
+  }
+}
+
+// ============================================
+// QUANTITY SELECTOR
+// ============================================
+class QuantitySelector extends StatelessWidget {
+  final int quantity;
+  final ValueChanged<int> onChanged;
+  final int minQuantity;
+  final int maxQuantity;
+
+  const QuantitySelector({
+    Key? key,
+    required this.quantity,
+    required this.onChanged,
+    this.minQuantity = 1,
+    this.maxQuantity = 99,
+  }) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        border: Border.all(color: AppColors.border),
+        borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          IconButton(
+            icon: const Icon(Icons.remove),
+            onPressed: quantity > minQuantity
+                ? () => onChanged(quantity - 1)
+                : null,
+            color: quantity > minQuantity ? AppColors.primary : AppColors.gray300,
+          ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: AppDimensions.space3),
+            child: Text(
+              '$quantity',
+              style: AppTextStyles.headline6,
+            ),
+          ),
+          IconButton(
+            icon: const Icon(Icons.add),
+            onPressed: quantity < maxQuantity
+                ? () => onChanged(quantity + 1)
+                : null,
+            color: quantity < maxQuantity ? AppColors.primary : AppColors.gray300,
+          ),
+        ],
+      ),
+    );
+  }
+}

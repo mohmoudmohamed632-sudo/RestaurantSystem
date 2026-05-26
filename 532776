@@ -1,0 +1,333 @@
+import 'package:flutter/material.dart';
+import 'app_dimensions.dart';
+
+class AppAnimations {
+  AppAnimations._();
+
+  // ============================================
+  // CURVES
+  // ============================================
+  static const Curve defaultCurve = Curves.easeInOut;
+  static const Curve fastCurve = Curves.easeOut;
+  static const Curve slowCurve = Curves.easeInOutCubic;
+  static const Curve bounceCurve = Curves.bounceOut;
+  static const Curve elasticCurve = Curves.elasticOut;
+  static const Curve decelerateCurve = Curves.decelerate;
+
+  // ============================================
+  // DURATIONS
+  // ============================================
+  static const Duration fast = Duration(milliseconds: AppDimensions.animDurationFast);
+  static const Duration normal = Duration(milliseconds: AppDimensions.animDurationNormal);
+  static const Duration slow = Duration(milliseconds: AppDimensions.animDurationSlow);
+  static const Duration verySlow = Duration(milliseconds: AppDimensions.animDurationVerySlow);
+
+  // ============================================
+  // FADE ANIMATIONS
+  // ============================================
+  static Widget fadeIn({
+    required Widget child,
+    Duration duration = normal,
+    Curve curve = defaultCurve,
+    double begin = 0.0,
+    double end = 1.0,
+  }) {
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: begin, end: end),
+      duration: duration,
+      curve: curve,
+      builder: (context, value, child) {
+        return Opacity(opacity: value, child: child);
+      },
+      child: child,
+    );
+  }
+
+  static Widget fadeOut({
+    required Widget child,
+    Duration duration = normal,
+    Curve curve = defaultCurve,
+  }) {
+    return fadeIn(child: child, duration: duration, curve: curve, begin: 1.0, end: 0.0);
+  }
+
+  // ============================================
+  // SLIDE ANIMATIONS
+  // ============================================
+  static Widget slideUp({
+    required Widget child,
+    Duration duration = normal,
+    Curve curve = defaultCurve,
+    double beginOffset = 1.0,
+  }) {
+    return TweenAnimationBuilder<Offset>(
+      tween: Tween(begin: Offset(0, beginOffset), end: Offset.zero),
+      duration: duration,
+      curve: curve,
+      builder: (context, value, child) {
+        return FractionalTranslation(translation: value, child: child);
+      },
+      child: child,
+    );
+  }
+
+  static Widget slideDown({
+    required Widget child,
+    Duration duration = normal,
+    Curve curve = defaultCurve,
+  }) {
+    return TweenAnimationBuilder<Offset>(
+      tween: Tween(begin: Offset.zero, end: const Offset(0, 1)),
+      duration: duration,
+      curve: curve,
+      builder: (context, value, child) {
+        return FractionalTranslation(translation: value, child: child);
+      },
+      child: child,
+    );
+  }
+
+  static Widget slideRight({
+    required Widget child,
+    Duration duration = normal,
+    Curve curve = defaultCurve,
+    double beginOffset = 1.0,
+  }) {
+    return TweenAnimationBuilder<Offset>(
+      tween: Tween(begin: Offset(beginOffset, 0), end: Offset.zero),
+      duration: duration,
+      curve: curve,
+      builder: (context, value, child) {
+        return FractionalTranslation(translation: value, child: child);
+      },
+      child: child,
+    );
+  }
+
+  static Widget slideLeft({
+    required Widget child,
+    Duration duration = normal,
+    Curve curve = defaultCurve,
+  }) {
+    return TweenAnimationBuilder<Offset>(
+      tween: Tween(begin: Offset.zero, end: const Offset(-1, 0)),
+      duration: duration,
+      curve: curve,
+      builder: (context, value, child) {
+        return FractionalTranslation(translation: value, child: child);
+      },
+      child: child,
+    );
+  }
+
+  // ============================================
+  // SCALE ANIMATIONS
+  // ============================================
+  static Widget scaleIn({
+    required Widget child,
+    Duration duration = normal,
+    Curve curve = defaultCurve,
+    double beginScale = 0.8,
+  }) {
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: beginScale, end: 1.0),
+      duration: duration,
+      curve: curve,
+      builder: (context, value, child) {
+        return Transform.scale(scale: value, child: child);
+      },
+      child: child,
+    );
+  }
+
+  static Widget scaleOut({
+    required Widget child,
+    Duration duration = normal,
+    Curve curve = defaultCurve,
+  }) {
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 1.0, end: 0.8),
+      duration: duration,
+      curve: curve,
+      builder: (context, value, child) {
+        return Transform.scale(scale: value, child: child);
+      },
+      child: child,
+    );
+  }
+
+  // ============================================
+  // BOUNCE ANIMATION
+  // ============================================
+  static Widget bounce({
+    required Widget child,
+    Duration duration = slow,
+  }) {
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 1.0, end: 1.1),
+      duration: duration,
+      curve: bounceCurve,
+      builder: (context, value, child) {
+        return Transform.scale(scale: value, child: child);
+      },
+      child: child,
+    );
+  }
+
+  // ============================================
+  // SHAKE ANIMATION
+  // ============================================
+  static Widget shake({
+    required Widget child,
+    Duration duration = fast,
+  }) {
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0.0, end: 10.0),
+      duration: duration,
+      curve: Curves.elasticIn,
+      builder: (context, value, child) {
+        return Transform.translate(
+          offset: Offset(value * (value % 2 == 0 ? 1 : -1), 0),
+          child: child,
+        );
+      },
+      child: child,
+    );
+  }
+
+  // ============================================
+  // ROTATE ANIMATION
+  // ============================================
+  static Widget rotate({
+    required Widget child,
+    Duration duration = const Duration(seconds: 1),
+  }) {
+    return RotationTransition(
+      turns: Tween(begin: 0.0, end: 1.0).animate(
+        CurvedAnimation(
+          parent: AnimationController(
+            duration: duration,
+            vsync: const _TickerProvider(),
+          ),
+          curve: Curves.linear,
+        ),
+      ),
+      child: child,
+    );
+  }
+
+  // ============================================
+  // STAGGERED ANIMATIONS
+  // ============================================
+  static List<Widget> staggeredList({
+    required List<Widget> children,
+    Duration duration = normal,
+    Duration delay = fast,
+    Curve curve = defaultCurve,
+  }) {
+    return children.asMap().entries.map((entry) {
+      final index = entry.key;
+      final child = entry.value;
+      return FutureBuilder(
+        future: Future.delayed(delay * index),
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.done) {
+            return fadeIn(
+              child: slideUp(
+                child: child,
+                duration: duration,
+                curve: curve,
+              ),
+            );
+          }
+          return const SizedBox.shrink();
+        },
+      );
+    }).toList();
+  }
+
+  // ============================================
+  // HERO TRANSITIONS
+  // ============================================
+  static Widget hero({
+    required String tag,
+    required Widget child,
+  }) {
+    return Hero(
+      tag: tag,
+      transitionOnUserGestures: true,
+      child: child,
+    );
+  }
+
+  // ============================================
+  // PAGE TRANSITIONS
+  // ============================================
+  static PageRouteBuilder slidePage({
+    required Widget page,
+    Duration duration = normal,
+    Curve curve = defaultCurve,
+  }) {
+    return PageRouteBuilder(
+      pageBuilder: (context, animation, secondaryAnimation) => page,
+      transitionsBuilder: (context, animation, secondaryAnimation, child) {
+        final tween = Tween(begin: const Offset(1, 0), end: Offset.zero)
+            .chain(CurveTween(curve: curve));
+        return SlideTransition(
+          position: animation.drive(tween),
+          child: child,
+        );
+      },
+      transitionDuration: duration,
+    );
+  }
+
+  static PageRouteBuilder fadePage({
+    required Widget page,
+    Duration duration = normal,
+    Curve curve = defaultCurve,
+  }) {
+    return PageRouteBuilder(
+      pageBuilder: (context, animation, secondaryAnimation) => page,
+      transitionsBuilder: (context, animation, secondaryAnimation, child) {
+        return FadeTransition(
+          opacity: animation.drive(CurveTween(curve: curve)),
+          child: child,
+        );
+      },
+      transitionDuration: duration,
+    );
+  }
+
+  static PageRouteBuilder scalePage({
+    required Widget page,
+    Duration duration = normal,
+    Curve curve = defaultCurve,
+  }) {
+    return PageRouteBuilder(
+      pageBuilder: (context, animation, secondaryAnimation) => page,
+      transitionsBuilder: (context, animation, secondaryAnimation, child) {
+        final tween = Tween(begin: 0.8, end: 1.0)
+            .chain(CurveTween(curve: curve));
+        return ScaleTransition(
+          scale: animation.drive(tween),
+          child: FadeTransition(
+            opacity: animation,
+            child: child,
+          ),
+        );
+      },
+      transitionDuration: duration,
+    );
+  }
+}
+
+// Helper class for TickerProvider
+class _TickerProvider extends TickerProvider {
+  const _TickerProvider();
+
+  @override
+  Ticker createTicker(TickerCallback onTick) {
+    return Ticker(onTick);
+  }
+}

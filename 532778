@@ -1,0 +1,609 @@
+# 📱 نظام إدارة المطاعم المتكامل - Restaurant Management System
+
+## 🎯 نظرة عامة
+
+نظام متكامل يتكون من 3 تطبيقات مترابطة:
+- 📱 تطبيق العميل (Customer App)
+- 🚚 تطبيق السائق (Driver App)
+- 🎛️ تطبيق الأدمن (Admin App)
+
+---
+
+## 📱 1. تطبيق العميل (Customer App)
+
+### 🎨 الشاشات الرئيسية:
+
+#### 1️⃣ شاشة البداية (Splash Screen)
+- 🖼️ عرض اللوجو والاسم من الإعدادات
+- ✨ Animation احترافية
+- ⏱️ مدة 3 ثواني
+
+#### 2️⃣ شاشة تسجيل الدخول (Login)
+- 📧 البريد الإلكتروني
+- 🔒 كلمة المرور
+- 👁️ إظهار/إخفاء كلمة المرور
+- 🔄 "نسيت كلمة المرور؟"
+- 🆕 "إنشاء حساب جديد"
+
+#### 3️⃣ شاشة التسجيل (Register)
+- 👤 الاسم الكامل
+- 📧 البريد الإلكتروني
+- 📱 رقم التليفون
+- 🔒 كلمة المرور
+- ✅ تأكيد كلمة المرور
+- 📍 العنوان
+
+#### 4️⃣ الشاشة الرئيسية (Home)
+- 🎨 AppBar مع اللوجو والاسم
+- 🔍 Search Bar للبحث
+- 🏷️ فئات الأكل (دائرية)
+- 🍕 قائمة الأصناف (شبكة)
+- 🎁 العروض والخصومات
+- 📍 عنوان التوصيل
+
+#### 5️⃣ تفاصيل الأكل (Item Details)
+- 🖼️ صورة كبيرة
+- 📝 الاسم والوصف
+- 💰 السعر
+- ⭐ التقييم
+- 🔘 إضافات (حجم، توابل)
+- ➕➖ عدد الكمية
+- 🛒 زر "أضف للسلة"
+
+#### 6️⃣ السلة (Cart)
+- 📋 قائمة الأصناف
+- 🗑️ Swipe to delete
+- ➕➖ تعديل الكمية
+- 💵 المجموع الفرعي
+- 🚚 رسوم التوصيل (من الإعدادات)
+- 🎁 خصم (لو فيه)
+- 💰 الإجمالي
+- 💳 زر "الدفع"
+
+#### 7️⃣ الدفع (Payment)
+- 💳 طرق الدفع المتاحة:
+  - 📱 انستا باي
+  - 📱 فودافون كاش
+  - 📱 أورانج كاش
+  - 📱 اتصالات كاش
+  - 📱 وي باي
+  - 💳 بطاقة ائتمان (Visa, MasterCard)
+  - 💵 نقدي عند الاستلام
+  - 🏦 تحويل بنكي
+- 📱 إدخال رقم المحفظة
+- ✅ تأكيد الدفع
+
+#### 8️⃣ تتبع الطلب (Order Tracking) - LIVE
+- 🗺️ خريطة Google Maps
+- 📍 موقع السائق (تحديث فوري)
+- 📍 موقع المطعم
+- 📍 موقع العميل
+- ⏱️ الوقت المتوقع للوصول
+- 📊 Timeline لحالات الطلب:
+  - ⏳ قيد الانتظار
+  - ✅ تم التأكيد
+  - 👨‍🍳 جاري التحضير
+  - 📦 جاهز للاستلام
+  - 🚪 خرج للتوصيل
+  - 📍 بالقرب منك
+  - 🏠 وصل السائق
+  - ✨ تم التوصيل
+- 📞 زر اتصال بالسائق
+- 💬 زر واتساب
+
+#### 9️⃣ طلباتي (Orders)
+- 📋 قائمة الطلبات السابقة
+- 🔍 تفاصيل كل طلب
+- 🔄 إعادة الطلب
+- ⭐ تقييم الطلب
+
+#### 🔟 حجز الطاولة (Table Reservation)
+- 📅 اختيار التاريخ
+- ⏰ اختيار الوقت
+- 👥 عدد الأشخاص
+- 📝 ملاحظات خاصة
+- ✅ تأكيد الحجز
+
+#### 1️⃣1️⃣ العروض (Offers)
+- 🎁 عروض يومية
+- 🎟️ كود خصم
+- 💰 نسبة الخصم
+- ⏳ وقت الانتهاء
+
+#### 1️⃣2️⃣ الملف الشخصي (Profile)
+- 🖼️ الصورة الشخصية
+- 👤 الاسم
+- 📧 البريد
+- 📱 التليفون
+- 📍 العناوين المحفوظة
+- ❤️ المفضلة
+- ⚙️ الإعدادات
+- 🚪 تسجيل الخروج
+
+---
+
+## 🚚 2. تطبيق السائق (Driver App)
+
+### 🎨 الشاشات الرئيسية:
+
+#### 1️⃣ شاشة تسجيل الدخول
+- 📧 البريد
+- 🔒 كلمة المرور
+- 🆕 تسجيل جديد
+
+#### 2️⃣ الشاشة الرئيسية
+- 🟢 حالة التوصيل (متاح/مشغول)
+- 📊 إحصائيات اليوم
+- 💰 الأرباح
+- ⭐ التقييم
+
+#### 3️⃣ الطلبات المتاحة
+- 📋 قائمة الطلبات
+- 📍 المسافة
+- 💰 المبلغ
+- ✅ زر "قبول الطلب"
+
+#### 4️⃣ تفاصيل الطلب
+- 📋 محتويات الطلب
+- 📍 عنوان المطعم
+- 📍 عنوان العميل
+- 📞 رقم العميل
+- 💰 المبلغ
+
+#### 5️⃣ خريطة التوصيل
+- 🗺️ Google Maps
+- 📍 مسار المطعم → العميل
+- ⬅️➡️ تتبع GPS فوري
+- ⏱️ الوقت المتوقع
+
+#### 6️⃣ تأكيد التوصيل
+- 📸 صورة الإيصال (اختياري)
+- ✅ Slide to confirm
+- ⭐ تقييم العميل
+
+#### 7️⃣ الأرباح
+- 📊 إحصائيات يومية/أسبوعية/شهرية
+- 💰 إجمالي الأرباح
+- 📈 رسم بياني
+- 📋 تفاصيل كل رحلة
+
+---
+
+## 🎛️ 3. تطبيق الأدمن (Admin App)
+
+### 🎨 الشاشات الرئيسية:
+
+#### 1️⃣ شاشة تسجيل الدخول
+- 📧 البريد
+- 🔒 كلمة المرور
+- 🔐 صلاحيات Admin
+
+#### 2️⃣ Dashboard الرئيسي
+- 📊 إحصائيات مباشرة:
+  - 📦 عدد الطلبات اليوم
+  - 💰 إجمالي المبيعات
+  - 👥 عدد العملاء
+  - 🚚 عدد السائقين
+- 📈 رسم بياني للمبيعات
+- 📊 أفضل الأصناف مبيعاً
+- 📊 أفضل السائقين
+
+#### 3️⃣ إدارة الطلبات
+- 📋 جدول متقدم (DataTable)
+- 🔍 بحث وفلترة
+- 📊 حالة الطلب
+- 👤 معلومات العميل
+- 🚪 معلومات السائق
+- 💳 طريقة الدفع
+- 📍 العنوان
+- ✅ تغيير الحالة
+- ❌ إلغاء الطلب
+
+#### 4️⃣ إدارة القائمة (Menu)
+- ➕ إضافة صنف جديد
+- ✏️ تعديل صنف
+- 🗑️ حذف صنف
+- 🏷️ إدارة الفئات
+- 🖼️ رفع صور
+- 💰 تعديل الأسعار
+- 📊 إحصائيات كل صنف
+
+#### 5️⃣ إدارة السائقين
+- 👥 قائمة السائقين
+- ➕ إضافة سائق
+- ✏️ تعديل بيانات
+- 🗑️ حذف سائق
+- ⭐ التقييم
+- 📍 حالة التوصيل
+- 💰 أرباح السائق
+
+#### 6️⃣ إدارة الحجوزات
+- 📅 قائمة الحجوزات
+- ✅ تأكيد الحجز
+- ❌ إلغاء الحجز
+- 📊 تقرير الحجوزات
+
+#### 7️⃣ التقارير والإحصائيات
+- 📈 مبيعات يومية/أسبوعية/شهرية
+- 📊 أفضل الأصناف
+- 📊 أفضل السائقين
+- 📊 طرق الدفع المستخدمة
+- 📊 مناطق التوصيل
+- 📈 رسم بياني تفاعلي
+- 📥 تصدير Excel/PDF
+
+#### 8️⃣ إعدادات المطعم ⚙️
+**تبويب 1: معلومات المطعم**
+- 🏪 اسم المطعم (عربي + إنجليزي)
+- 🍕 نوع المطعم
+- 📞 تليفون
+- 💬 واتساب
+- 📧 بريد
+- 📍 عنوان
+
+**تبويب 2: اللوجو والتصميم**
+- 🖼️ رفع اللوجو (معرض/كاميرا)
+- 🗑️ حذف اللوجو
+- 🎨 لون التطبيق (8 ألوان)
+- 🖼️ صورة الغلاف
+- 🖼️ صورة الخلفية
+
+**تبويب 3: طرق الدفع**
+- ✅ تفعيل/تعطيل كل طريقة
+- 📱 أرقام المحافظ
+- 🏦 بيانات البنك
+
+**تبويب 4: التوصيل**
+- 💰 رسوم التوصيل
+- ⏱️ وقت التوصيل
+- 📍 مناطق التوصيل
+- 🚗 إعدادات السائقين
+
+**تبويب 5: الإشعارات**
+- 🔔 تفعيل/تعطيل الإشعارات
+- 📱 إرسال Push Notification
+
+---
+
+## 🗄️ قاعدة البيانات (Firebase)
+
+### 📁 Collections:
+
+#### 1️⃣ users
+```
+- uid: string
+- name: string
+- email: string
+- phone: string
+- address: map
+- role: string (customer/driver/admin)
+- createdAt: timestamp
+```
+
+#### 2️⃣ orders
+```
+- orderId: string
+- userId: string
+- items: array
+- total: number
+- status: string
+- paymentMethod: string
+- paymentStatus: string
+- driverId: string
+- driverLocation: map
+- customerLocation: map
+- restaurantLocation: map
+- estimatedMinutes: number
+- createdAt: timestamp
+- statusHistory: array
+```
+
+#### 3️⃣ menuItems
+```
+- itemId: string
+- name: string
+- nameEn: string
+- description: string
+- price: number
+- categoryId: string
+- imageUrl: string
+- isAvailable: boolean
+- rating: number
+- createdAt: timestamp
+```
+
+#### 4️⃣ categories
+```
+- categoryId: string
+- name: string
+- nameEn: string
+- imageUrl: string
+- order: number
+```
+
+#### 5️⃣ drivers
+```
+- driverId: string
+- name: string
+- phone: string
+- email: string
+- vehicleType: string
+- isOnline: boolean
+- isBusy: boolean
+- rating: number
+- earnings: number
+- location: map
+```
+
+#### 6️⃣ reservations
+```
+- reservationId: string
+- userId: string
+- date: timestamp
+- time: string
+- guests: number
+- notes: string
+- status: string
+```
+
+#### 7️⃣ payments
+```
+- paymentId: string
+- orderId: string
+- method: string
+- amount: number
+- status: string
+- transactionReference: string
+- createdAt: timestamp
+```
+
+#### 8️⃣ settings ⚙️ (الإعدادات المركزية)
+```
+- restaurant:
+  - name: string
+  - nameEn: string
+  - type: string
+  - phone: string
+  - whatsapp: string
+  - email: string
+  - address: string
+  - logoUrl: string
+
+- payment:
+  - methods: map (methodId: boolean)
+  - walletNumbers: map (methodId: phone)
+  - bankDetails: map
+
+- delivery:
+  - fee: number
+  - estimatedMinutes: number
+  - minOrder: number
+  - areas: array
+
+- theme:
+  - primaryColor: string (hex)
+
+- notifications:
+  - types: map (type: boolean)
+```
+
+---
+
+## 🎨 التصميم والألوان
+
+### 🎨 الألوان الافتراضية:
+- **Primary**: بنفسجي (#6C63FF)
+- **Secondary**: أخضر (#2E7D32)
+- **Background**: أبيض/رمادي فاتح
+- **Text**: أسود/رمادي
+- **Success**: أخضر
+- **Error**: أحمر
+- **Warning**: برتقالي
+
+### 📝 الخطوط:
+- **العربي**: Cairo / Tajawal
+- **الإنجليزي**: Poppins / Inter
+
+### 🎯 الوضع الليلي (Dark Mode):
+- خلفية داكنة
+- نص أبيض
+- ألوان مضيئة
+
+---
+
+## 🔐 الأمان والحماية
+
+### 1️⃣ Firebase Auth:
+- 📧 تسجيل بالبريد
+- 📱 تسجيل برقم التليفون
+- 🔒 تشفير كلمات المرور
+- 🔄 إعادة تعيين كلمة المرور
+
+### 2️⃣ Firebase Security Rules:
+```javascript
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Users can only read/write their own data
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // Orders
+    match /orders/{orderId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null;
+      allow update: if request.auth != null && 
+        (resource.data.userId == request.auth.uid || 
+         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin');
+    }
+
+    // Settings - read for all, write for admin only
+    match /settings/{doc} {
+      allow read: if true;
+      allow write: if request.auth != null && 
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+  }
+}
+```
+
+### 3️⃣ Data Validation:
+- ✅ التحقق من البريد
+- ✅ التحقق من التليفون
+- ✅ التحقق من المبلغ
+- ✅ التحقق من الحالة
+
+---
+
+## 📡 الإشعارات (Push Notifications)
+
+### 🔔 أنواع الإشعارات:
+
+| النوع | الوصف | المرسل لـ |
+|-------|-------|-----------|
+| **طلب جديد** | جالك طلب جديد! | الأدمن |
+| **تم التأكيد** | تم تأكيد طلبك | العميل |
+| **جاري التحضير** | الطلب في المطبخ | العميل |
+| **خرج للتوصيل** | السائق في الطريق | العميل |
+| **بالقرب منك** | السائق وصل! | العميل |
+| **تم التوصيل** | استمتع بأكلتك! | العميل |
+| **تم الدفع** | تم تأكيد الدفع | العميل + أدمن |
+| **عروض** | خصم 50% اليوم! | كل العملاء |
+
+---
+
+## 🚀 كيفية التشغيل
+
+### 1️⃣ متطلبات النظام:
+- Flutter SDK 3.0+
+- Dart 3.0+
+- Android Studio / VS Code
+- Firebase CLI
+
+### 2️⃣ خطوات التثبيت:
+```bash
+# 1. فك الضغط
+unzip RestaurantFlutterApp_AdminSettings.zip
+
+# 2. تطبيق العميل
+cd customer_app
+flutter pub get
+flutter run
+
+# 3. تطبيق السائق
+cd driver_app
+flutter pub get
+flutter run
+
+# 4. تطبيق الأدمن
+cd admin_app
+flutter pub get
+flutter run
+```
+
+### 3️⃣ إعداد Firebase:
+1. أنشئ مشروع على [Firebase Console](https://console.firebase.google.com)
+2. فعل Authentication (Email/Phone)
+3. فعل Firestore Database
+4. فعل Storage (للصور)
+5. فعل Cloud Messaging (للإشعارات)
+6. حمل `google-services.json` (Android)
+7. حمل `GoogleService-Info.plist` (iOS)
+
+### 4️⃣ إعداد Google Maps:
+1. احصل على API Key من [Google Cloud](https://cloud.google.com)
+2. فعل Maps SDK for Android/iOS
+3. ضيف الـ Key في `AndroidManifest.xml` و `AppDelegate.swift`
+
+### 5️⃣ إعداد الدفع:
+| الطريقة | الخطوات |
+|---------|---------|
+| **انستا باي** | سجل على ipn.instapay.ai → احصل على Merchant ID |
+| **فودافون كاش** | تواصل مع فودافون مصر → Merchant Account |
+| **أورانج كاش** | تواصل مع أورانج مصر → API Credentials |
+| **اتصالات كاش** | تواصل مع اتصالات مصر → Merchant Account |
+| **وي باي** | تواصل مع WE → Merchant Account |
+| **بطاقة** | سجل على stripe.com → API Keys |
+
+---
+
+## 📊 إحصائيات النظام
+
+| المكون | العدد |
+|--------|-------|
+| 📱 شاشات العميل | 12+ |
+| 🚚 شاشات السائق | 7+ |
+| 🎛️ شاشات الأدمن | 8+ |
+| 💳 طرق الدفع | 8 |
+| 🔔 حالات الطلب | 10 |
+| 🎨 ألوان جاهزة | 8 |
+| 📁 Collections في Firebase | 8 |
+| 📄 Providers | 9 |
+| 🔧 Services | 3 |
+| 📦 Models | 8 |
+
+---
+
+## 💰 تكلفة النشر
+
+| البند | التكلفة |
+|-------|---------|
+| Google Play Developer | $25 (مرة واحدة) |
+| Apple Developer | $99/سنة |
+| Firebase (استخدام خفيف) | مجاني |
+| Google Maps API | ~$200/شهر |
+| Stripe Fees | 2.9% + 30¢ |
+| InstaPay Fees | حسب الاتفاق |
+
+---
+
+## 🆘 الدعم الفني
+
+| المشكلة | الحل |
+|---------|------|
+| الخريطة مش بتشتغل | تأكد من API Key |
+| الإشعارات مش بتيجي | تأكد من FCM Token |
+| الدفع معطل | تأكد من Merchant ID |
+| الصور مش بتحمل | تأكد من Storage Rules |
+| التطبيق بطيء | فعل Cache (Hive) |
+
+---
+
+## 🎯 خارطة الطريق (Roadmap)
+
+### ✅ تم الانتهاء:
+- [x] تطبيق العميل كامل
+- [x] تطبيق السائق كامل
+- [x] تطبيق الأدمن كامل
+- [x] 8 طرق دفع
+- [x] تتبع GPS مباشر
+- [x] إعدادات مركزية من الأدمن
+- [x] إشعارات Push
+- [x] وضع Offline
+
+### 🔜 قريباً:
+- [ ] نظام ولاء (Loyalty Points)
+- [ ] اشتراكات شهرية
+- [ ] تقييمات وتعليقات
+- [ ] دردشة مع السائق
+- [ ] طلبات مجدولة
+- [ ] تعدد الفروع
+- [ ] POS System
+- [ ] طباعة الإيصالات
+
+---
+
+## 📞 تواصل معنا
+
+| القناة | الرابط |
+|--------|--------|
+| 🌐 الموقع | www.your-restaurant.com |
+| 📧 البريد | support@your-restaurant.com |
+| 📱 واتساب | +20 1XX XXXX XXX |
+| 💬 تلجرام | @your_restaurant_bot |
+
+---
+
+**تم التطوير بـ ❤️ في مصر 🇪🇬**
+**© 2026 جميع الحقوق محفوظة**

@@ -1,0 +1,1109 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:provider/provider.dart';
+import 'package:firebase_storage/firebase_storage.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import '../../constants/payment_constants.dart';
+import '../../providers/admin_settings_provider.dart';
+
+/// 🎛️ شاشة إعدادات الأدمن - التحكم الكامل
+/// Admin Settings Screen - Full Control Panel
+class AdminSettingsScreen extends StatefulWidget {
+  const AdminSettingsScreen({super.key});
+
+  @override
+  State<AdminSettingsScreen> createState() => _AdminSettingsScreenState();
+}
+
+class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
+  int _selectedTab = 0;
+  bool _isSaving = false;
+
+  // 🏪 Controllers for Restaurant Info
+  final _nameController = TextEditingController();
+  final _nameEnController = TextEditingController();
+  final _typeController = TextEditingController();
+  final _phoneController = TextEditingController();
+  final _whatsappController = TextEditingController();
+  final _emailController = TextEditingController();
+  final _addressController = TextEditingController();
+
+  // 💳 Controllers for Payment
+  final _vodafoneController = TextEditingController();
+  final _orangeController = TextEditingController();
+  final _etisalatController = TextEditingController();
+  final _weController = TextEditingController();
+  final _instaPayController = TextEditingController();
+  final _bankNameController = TextEditingController();
+  final _bankAccountController = TextEditingController();
+  final _bankIbanController = TextEditingController();
+
+  // 🚚 Controllers for Delivery
+  final _deliveryFeeController = TextEditingController();
+  final _deliveryTimeController = TextEditingController();
+  final _minOrderController = TextEditingController();
+
+  // 🎨 Color Selection
+  String? _selectedColor;
+  final List<Map<String, dynamic>> _colorOptions = [
+    {'name': 'بنفسجي', 'hex': '#6C63FF', 'color': Color(0xFF6C63FF)},
+    {'name': 'أحمر', 'hex': '#E60000', 'color': Color(0xFFE60000)},
+    {'name': 'أورانج', 'hex': '#FF6600', 'color': Color(0xFFFF6600)},
+    {'name': 'أخضر', 'hex': '#2E7D32', 'color': Color(0xFF2E7D32)},
+    {'name': 'أزرق', 'hex': '#1565C0', 'color': Color(0xFF1565C0)},
+    {'name': 'وردي', 'hex': '#E91E63', 'color': Color(0xFFE91E63)},
+    {'name': 'أسود', 'hex': '#212121', 'color': Color(0xFF212121)},
+    {'name': 'ذهبي', 'hex': '#FFA000', 'color': Color(0xFFFFA000)},
+  ];
+
+  // 💳 Payment Methods Status
+  Map<String, bool> _paymentMethods = {
+    PaymentMethods.instaPay: true,
+    PaymentMethods.vodafoneCash: true,
+    PaymentMethods.orangeCash: true,
+    PaymentMethods.etisalatCash: true,
+    PaymentMethods.wePay: true,
+    PaymentMethods.creditCard: true,
+    PaymentMethods.cashOnDelivery: true,
+    PaymentMethods.bankTransfer: true,
+  };
+
+  String? _logoUrl;
+  bool _isUploadingLogo = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadSettings();
+  }
+
+  void _loadSettings() {
+    final provider = Provider.of<AdminSettingsProvider>(context, listen: false);
+
+    // Restaurant Info
+    _nameController.text = provider.restaurantName;
+    _nameEnController.text = provider.restaurantNameEn;
+    _typeController.text = provider.restaurantType;
+    _phoneController.text = provider.restaurantSettings['phone'] ?? '';
+    _whatsappController.text = provider.restaurantSettings['whatsapp'] ?? '';
+    _emailController.text = provider.restaurantSettings['email'] ?? '';
+    _addressController.text = provider.restaurantSettings['address'] ?? '';
+
+    // Payment
+    _vodafoneController.text = provider.getWalletNumber(PaymentMethods.vodafoneCash) ?? '';
+    _orangeController.text = provider.getWalletNumber(PaymentMethods.orangeCash) ?? '';
+    _etisalatController.text = provider.getWalletNumber(PaymentMethods.etisalatCash) ?? '';
+    _weController.text = provider.getWalletNumber(PaymentMethods.wePay) ?? '';
+    _instaPayController.text = provider.getWalletNumber(PaymentMethods.instaPay) ?? '';
+
+    final bankDetails = provider.bankDetails;
+    if (bankDetails != null) {
+      _bankNameController.text = bankDetails['bankName'] ?? '';
+      _bankAccountController.text = bankDetails['accountNumber'] ?? '';
+      _bankIbanController.text = bankDetails['iban'] ?? '';
+    }
+
+    // Delivery
+    _deliveryFeeController.text = provider.deliveryFee.toString();
+    _deliveryTimeController.text = provider.deliveryTime.toString();
+    _minOrderController.text = (provider.deliverySettings['minOrder'] ?? 0).toString();
+
+    // Theme
+    _selectedColor = provider.themeSettings['primaryColor'] ?? '#6C63FF';
+
+    // Logo
+    _logoUrl = provider.logoUrl;
+
+    // Payment Methods
+    for (var method in _paymentMethods.keys) {
+      _paymentMethods[method] = provider.isPaymentMethodActive(method);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final provider = Provider.of<AdminSettingsProvider>(context);
+
+    return Scaffold(
+      backgroundColor: Colors.grey[100],
+      appBar: AppBar(
+        title: Text('⚙️ إعدادات المطعم'),
+        centerTitle: true,
+        elevation: 0,
+        backgroundColor: Colors.white,
+        foregroundColor: Colors.black87,
+        actions: [
+          // 💾 Save Button
+          if (_isSaving)
+            Padding(
+              padding: EdgeInsets.all(16),
+              child: SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
+            )
+          else
+            TextButton.icon(
+              onPressed: _saveSettings,
+              icon: Icon(Icons.save, color: Colors.green),
+              label: Text(
+                'حفظ',
+                style: TextStyle(color: Colors.green, fontWeight: FontWeight.bold),
+              ),
+            ),
+        ],
+      ),
+      body: Column(
+        children: [
+          // 🏷️ Tab Bar
+          Container(
+            color: Colors.white,
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              child: Row(
+                children: [
+                  _buildTab(0, 'معلومات المطعم', Icons.store),
+                  _buildTab(1, 'اللوجو والتصميم', Icons.image),
+                  _buildTab(2, 'طرق الدفع', Icons.payment),
+                  _buildTab(3, 'التوصيل', Icons.delivery_dining),
+                  _buildTab(4, 'الإشعارات', Icons.notifications),
+                ],
+              ),
+            ),
+          ),
+
+          Divider(height: 1),
+
+          // 📄 Tab Content
+          Expanded(
+            child: SingleChildScrollView(
+              padding: EdgeInsets.all(16),
+              child: _buildTabContent(),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// 🏷️ Tab Button
+  Widget _buildTab(int index, String label, IconData icon) {
+    final isSelected = _selectedTab == index;
+
+    return GestureDetector(
+      onTap: () => setState(() => _selectedTab = index),
+      child: Container(
+        margin: EdgeInsets.only(right: 8),
+        padding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        decoration: BoxDecoration(
+          color: isSelected ? Color(0xFF6C63FF) : Colors.grey[100],
+          borderRadius: BorderRadius.circular(25),
+        ),
+        child: Row(
+          children: [
+            Icon(
+              icon,
+              size: 18,
+              color: isSelected ? Colors.white : Colors.grey[600],
+            ),
+            SizedBox(width: 6),
+            Text(
+              label,
+              style: TextStyle(
+                color: isSelected ? Colors.white : Colors.grey[600],
+                fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                fontSize: 13,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// 📄 Tab Content
+  Widget _buildTabContent() {
+    switch (_selectedTab) {
+      case 0:
+        return _buildRestaurantInfoTab();
+      case 1:
+        return _buildLogoAndThemeTab();
+      case 2:
+        return _buildPaymentMethodsTab();
+      case 3:
+        return _buildDeliveryTab();
+      case 4:
+        return _buildNotificationsTab();
+      default:
+        return SizedBox();
+    }
+  }
+
+  /// 🏪 Tab 1: Restaurant Info
+  Widget _buildRestaurantInfoTab() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildSectionTitle('🏪 معلومات المطعم الأساسية'),
+        _buildTextField(
+          controller: _nameController,
+          label: 'اسم المطعم (عربي)',
+          hint: 'مثال: كبدة إسكندراني',
+          icon: Icons.restaurant,
+        ),
+        _buildTextField(
+          controller: _nameEnController,
+          label: 'اسم المطعم (إنجليزي)',
+          hint: 'مثال: Kofta Alexandrian',
+          icon: Icons.language,
+        ),
+        _buildTextField(
+          controller: _typeController,
+          label: 'نوع المطعم',
+          hint: 'مثال: كبدة، بيتزا، كافيه...',
+          icon: Icons.category,
+        ),
+
+        SizedBox(height: 24),
+        _buildSectionTitle('📞 معلومات التواصل'),
+        _buildTextField(
+          controller: _phoneController,
+          label: 'رقم التليفون',
+          hint: '01XXXXXXXXX',
+          icon: Icons.phone,
+          keyboardType: TextInputType.phone,
+        ),
+        _buildTextField(
+          controller: _whatsappController,
+          label: 'رقم الواتساب',
+          hint: '01XXXXXXXXX',
+          icon: Icons.chat,
+          keyboardType: TextInputType.phone,
+        ),
+        _buildTextField(
+          controller: _emailController,
+          label: 'البريد الإلكتروني',
+          hint: 'example@email.com',
+          icon: Icons.email,
+          keyboardType: TextInputType.emailAddress,
+        ),
+        _buildTextField(
+          controller: _addressController,
+          label: 'عنوان المطعم',
+          hint: 'العنوان الكامل',
+          icon: Icons.location_on,
+          maxLines: 2,
+        ),
+
+        SizedBox(height: 24),
+        _buildSectionTitle('📝 وصف المطعم'),
+        _buildTextField(
+          controller: TextEditingController(),
+          label: 'وصف قصير',
+          hint: 'وصف المطعم اللي هيظهر للعملاء...',
+          icon: Icons.description,
+          maxLines: 3,
+        ),
+      ],
+    );
+  }
+
+  /// 🖼️ Tab 2: Logo & Theme
+  Widget _buildLogoAndThemeTab() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildSectionTitle('🖼️ شعار المطعم (اللوجو)'),
+
+        // Logo Preview
+        Center(
+          child: Container(
+            width: 200,
+            height: 200,
+            margin: EdgeInsets.symmetric(vertical: 20),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(20),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black12,
+                  blurRadius: 20,
+                  offset: Offset(0, 10),
+                ),
+              ],
+            ),
+            child: _isUploadingLogo
+              ? Center(child: CircularProgressIndicator())
+              : _logoUrl != null && _logoUrl!.isNotEmpty
+                ? ClipRRect(
+                    borderRadius: BorderRadius.circular(20),
+                    child: Image.network(
+                      _logoUrl!,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => _buildPlaceholderLogo(),
+                    ),
+                  )
+                : _buildPlaceholderLogo(),
+          ),
+        ),
+
+        // Upload Buttons
+        Row(
+          children: [
+            Expanded(
+              child: ElevatedButton.icon(
+                onPressed: _pickLogoImage,
+                icon: Icon(Icons.photo_library),
+                label: Text('من المعرض'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Color(0xFF6C63FF),
+                  foregroundColor: Colors.white,
+                  padding: EdgeInsets.symmetric(vertical: 14),
+                ),
+              ),
+            ),
+            SizedBox(width: 12),
+            Expanded(
+              child: ElevatedButton.icon(
+                onPressed: _takeLogoPhoto,
+                icon: Icon(Icons.camera_alt),
+                label: Text('بالكاميرا'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.grey[700],
+                  foregroundColor: Colors.white,
+                  padding: EdgeInsets.symmetric(vertical: 14),
+                ),
+              ),
+            ),
+          ],
+        ),
+
+        if (_logoUrl != null && _logoUrl!.isNotEmpty) ...[
+          SizedBox(height: 12),
+          TextButton.icon(
+            onPressed: () => setState(() => _logoUrl = null),
+            icon: Icon(Icons.delete, color: Colors.red),
+            label: Text('حذف اللوجو', style: TextStyle(color: Colors.red)),
+          ),
+        ],
+
+        SizedBox(height: 32),
+        _buildSectionTitle('🎨 لون التطبيق الرئيسي'),
+
+        // Color Grid
+        Wrap(
+          spacing: 12,
+          runSpacing: 12,
+          children: _colorOptions.map((color) {
+            final isSelected = _selectedColor == color['hex'];
+            return GestureDetector(
+              onTap: () => setState(() => _selectedColor = color['hex']),
+              child: Container(
+                width: 80,
+                height: 80,
+                decoration: BoxDecoration(
+                  color: color['color'] as Color,
+                  borderRadius: BorderRadius.circular(16),
+                  border: isSelected
+                    ? Border.all(color: Colors.white, width: 4)
+                    : null,
+                  boxShadow: isSelected
+                    ? [
+                        BoxShadow(
+                          color: (color['color'] as Color).withOpacity(0.4),
+                          blurRadius: 15,
+                          offset: Offset(0, 8),
+                        ),
+                      ]
+                    : [],
+                ),
+                child: isSelected
+                  ? Center(
+                      child: Container(
+                        padding: EdgeInsets.all(4),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(Icons.check, color: color['color'] as Color, size: 20),
+                      ),
+                    )
+                  : null,
+              ),
+            );
+          }).toList(),
+        ),
+
+        SizedBox(height: 12),
+        Center(
+          child: Text(
+            'اللون المختار: ${_colorOptions.firstWhere((c) => c['hex'] == _selectedColor, orElse: () => _colorOptions.first)['name']}',
+            style: TextStyle(
+              fontWeight: FontWeight.bold,
+              color: Colors.grey[600],
+            ),
+          ),
+        ),
+
+        SizedBox(height: 32),
+        _buildSectionTitle('🖼️ صور إضافية'),
+
+        // Banner Image
+        _buildImageUploadCard(
+          title: 'صورة الغلاف (Banner)',
+          subtitle: 'الصورة اللي بتظهر فوق في التطبيق',
+          icon: Icons.panorama,
+        ),
+        SizedBox(height: 12),
+        _buildImageUploadCard(
+          title: 'صورة الخلفية',
+          subtitle: 'خلفية التطبيق (اختياري)',
+          icon: Icons.wallpaper,
+        ),
+      ],
+    );
+  }
+
+  /// 💳 Tab 3: Payment Methods
+  Widget _buildPaymentMethodsTab() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildSectionTitle('💳 تفعيل/تعطيل طرق الدفع'),
+
+        // Payment Methods Toggles
+        _buildPaymentToggle(
+          PaymentMethods.instaPay,
+          'انستا باي',
+          'تحويل فوري',
+          Color(0xFF6C63FF),
+          Icons.flash_on,
+        ),
+        _buildPaymentToggle(
+          PaymentMethods.vodafoneCash,
+          'فودافون كاش',
+          'محفظة فودافون',
+          Color(0xFFE60000),
+          Icons.phone_android,
+        ),
+        _buildPaymentToggle(
+          PaymentMethods.orangeCash,
+          'أورانج كاش',
+          'محفظة أورانج',
+          Color(0xFFFF6600),
+          Icons.phone_iphone,
+        ),
+        _buildPaymentToggle(
+          PaymentMethods.etisalatCash,
+          'اتصالات كاش',
+          'محفظة اتصالات',
+          Color(0xFF00A4E4),
+          Icons.smartphone,
+        ),
+        _buildPaymentToggle(
+          PaymentMethods.wePay,
+          'وي باي',
+          'محفظة WE',
+          Color(0xFF6B2D5C),
+          Icons.mobile_friendly,
+        ),
+        _buildPaymentToggle(
+          PaymentMethods.creditCard,
+          'بطاقة ائتمان',
+          'Visa, MasterCard',
+          Color(0xFF1A1F71),
+          Icons.credit_card,
+        ),
+        _buildPaymentToggle(
+          PaymentMethods.cashOnDelivery,
+          'نقدي عند الاستلام',
+          'ادفع لما الطلب يوصل',
+          Color(0xFF2E7D32),
+          Icons.payments,
+        ),
+        _buildPaymentToggle(
+          PaymentMethods.bankTransfer,
+          'تحويل بنكي',
+          'تحويل مباشر',
+          Color(0xFF1565C0),
+          Icons.account_balance,
+        ),
+
+        SizedBox(height: 32),
+        _buildSectionTitle('📱 أرقام المحافظ'),
+
+        _buildTextField(
+          controller: _vodafoneController,
+          label: 'رقم فودافون كاش',
+          hint: '01XXXXXXXXX',
+          icon: Icons.phone_android,
+          keyboardType: TextInputType.phone,
+        ),
+        _buildTextField(
+          controller: _orangeController,
+          label: 'رقم أورانج كاش',
+          hint: '01XXXXXXXXX',
+          icon: Icons.phone_iphone,
+          keyboardType: TextInputType.phone,
+        ),
+        _buildTextField(
+          controller: _etisalatController,
+          label: 'رقم اتصالات كاش',
+          hint: '01XXXXXXXXX',
+          icon: Icons.smartphone,
+          keyboardType: TextInputType.phone,
+        ),
+        _buildTextField(
+          controller: _weController,
+          label: 'رقم وي باي',
+          hint: '01XXXXXXXXX',
+          icon: Icons.mobile_friendly,
+          keyboardType: TextInputType.phone,
+        ),
+        _buildTextField(
+          controller: _instaPayController,
+          label: 'يوزر انستا باي',
+          hint: 'username',
+          icon: Icons.flash_on,
+        ),
+
+        SizedBox(height: 32),
+        _buildSectionTitle('🏦 بيانات الحساب البنكي'),
+
+        _buildTextField(
+          controller: _bankNameController,
+          label: 'اسم البنك',
+          hint: 'مثال: البنك الأهلي المصري',
+          icon: Icons.account_balance,
+        ),
+        _buildTextField(
+          controller: _bankAccountController,
+          label: 'رقم الحساب',
+          hint: 'XXXXXXXXXXXX',
+          icon: Icons.confirmation_number,
+        ),
+        _buildTextField(
+          controller: _bankIbanController,
+          label: 'رقم IBAN',
+          hint: 'EGXXXXXXXXXXXXXXXXXXXX',
+          icon: Icons.credit_card,
+        ),
+      ],
+    );
+  }
+
+  /// 🚚 Tab 4: Delivery Settings
+  Widget _buildDeliveryTab() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildSectionTitle('💰 رسوم التوصيل'),
+
+        _buildTextField(
+          controller: _deliveryFeeController,
+          label: 'رسوم التوصيل (جنيه)',
+          hint: '15',
+          icon: Icons.delivery_dining,
+          keyboardType: TextInputType.number,
+          suffix: Text('جنيه'),
+        ),
+
+        _buildTextField(
+          controller: _deliveryTimeController,
+          label: 'وقت التوصيل المتوقع (دقيقة)',
+          hint: '45',
+          icon: Icons.timer,
+          keyboardType: TextInputType.number,
+          suffix: Text('دقيقة'),
+        ),
+
+        _buildTextField(
+          controller: _minOrderController,
+          label: 'حد الأدنى للطلب (جنيه)',
+          hint: '50',
+          icon: Icons.shopping_cart,
+          keyboardType: TextInputType.number,
+          suffix: Text('جنيه'),
+        ),
+
+        SizedBox(height: 24),
+        _buildSectionTitle('📍 مناطق التوصيل'),
+
+        // Delivery Areas List
+        Container(
+          padding: EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Column(
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      decoration: InputDecoration(
+                        hintText: 'أضف منطقة توصيل...',
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                      ),
+                    ),
+                  ),
+                  SizedBox(width: 12),
+                  ElevatedButton.icon(
+                    onPressed: () {},
+                    icon: Icon(Icons.add),
+                    label: Text('أضف'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Color(0xFF6C63FF),
+                      foregroundColor: Colors.white,
+                      padding: EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+                    ),
+                  ),
+                ],
+              ),
+              SizedBox(height: 16),
+              // Sample areas
+              _buildAreaChip('المنصورة'),
+              _buildAreaChip('الجامعة'),
+              _buildAreaChip('الشيخ زايد'),
+              _buildAreaChip('الجلاء'),
+            ],
+          ),
+        ),
+
+        SizedBox(height: 24),
+        _buildSectionTitle('🚗 معلومات السائقين'),
+
+        SwitchListTile(
+          title: Text('السماح للسائقين بالتسجيل'),
+          subtitle: Text('السائقين يقدروا يعملوا حسابات جديدة'),
+          value: true,
+          onChanged: (v) {},
+          activeColor: Color(0xFF6C63FF),
+        ),
+
+        SwitchListTile(
+          title: Text('تتبع GPS للسائقين'),
+          subtitle: Text('تتبع موقع السائقين في الوقت الفعلي'),
+          value: true,
+          onChanged: (v) {},
+          activeColor: Color(0xFF6C63FF),
+        ),
+      ],
+    );
+  }
+
+  /// 🔔 Tab 5: Notifications
+  Widget _buildNotificationsTab() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildSectionTitle('🔔 إعدادات الإشعارات'),
+
+        SwitchListTile(
+          title: Text('إشعارات الطلبات الجديدة'),
+          subtitle: Text('إشعار لما يجي طلب جديد'),
+          value: true,
+          onChanged: (v) {},
+          activeColor: Color(0xFF6C63FF),
+        ),
+
+        SwitchListTile(
+          title: Text('إشعارات حالة الطلب'),
+          subtitle: Text('إشعار العميل لما حالة الطلب تتغير'),
+          value: true,
+          onChanged: (v) {},
+          activeColor: Color(0xFF6C63FF),
+        ),
+
+        SwitchListTile(
+          title: Text('إشعارات الدفع'),
+          subtitle: Text('إشعار لما يتم الدفع أو الاسترداد'),
+          value: true,
+          onChanged: (v) {},
+          activeColor: Color(0xFF6C63FF),
+        ),
+
+        SwitchListTile(
+          title: Text('إشعارات العروض'),
+          subtitle: Text('إرسال عروض للعملاء'),
+          value: true,
+          onChanged: (v) {},
+          activeColor: Color(0xFF6C63FF),
+        ),
+
+        SizedBox(height: 24),
+        _buildSectionTitle('📱 Push Notifications'),
+
+        ListTile(
+          leading: Icon(Icons.send, color: Color(0xFF6C63FF)),
+          title: Text('إرسال إشعار للكل'),
+          subtitle: Text('إشعار عام لكل العملاء'),
+          trailing: Icon(Icons.arrow_forward_ios, size: 16),
+          onTap: () {},
+        ),
+
+        ListTile(
+          leading: Icon(Icons.schedule_send, color: Colors.orange),
+          title: Text('إشعار مجدول'),
+          subtitle: Text('برمج إشعار لوقت معين'),
+          trailing: Icon(Icons.arrow_forward_ios, size: 16),
+          onTap: () {},
+        ),
+      ],
+    );
+  }
+
+  /// 🏷️ Section Title
+  Widget _buildSectionTitle(String title) {
+    return Padding(
+      padding: EdgeInsets.only(bottom: 16, top: 8),
+      child: Text(
+        title,
+        style: TextStyle(
+          fontSize: 18,
+          fontWeight: FontWeight.bold,
+          color: Colors.black87,
+        ),
+      ),
+    );
+  }
+
+  /// 📝 Text Field
+  Widget _buildTextField({
+    required TextEditingController controller,
+    required String label,
+    required String hint,
+    required IconData icon,
+    TextInputType? keyboardType,
+    int maxLines = 1,
+    Widget? prefix,
+    Widget? suffix,
+  }) {
+    return Container(
+      margin: EdgeInsets.only(bottom: 16),
+      child: TextField(
+        controller: controller,
+        keyboardType: keyboardType,
+        maxLines: maxLines,
+        textDirection: TextDirection.rtl,
+        decoration: InputDecoration(
+          labelText: label,
+          hintText: hint,
+          hintTextDirection: TextDirection.rtl,
+          prefixIcon: prefix ?? Icon(icon, color: Colors.grey[600]),
+          suffix: suffix,
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: BorderSide(color: Colors.grey[300]!),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: BorderSide(color: Colors.grey[300]!),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: BorderSide(color: Color(0xFF6C63FF), width: 2),
+          ),
+          filled: true,
+          fillColor: Colors.white,
+          contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        ),
+      ),
+    );
+  }
+
+  /// 💳 Payment Method Toggle
+  Widget _buildPaymentToggle(
+    String methodId,
+    String name,
+    String description,
+    Color color,
+    IconData icon,
+  ) {
+    final isActive = _paymentMethods[methodId] ?? true;
+
+    return Container(
+      margin: EdgeInsets.only(bottom: 12),
+      padding: EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: isActive ? color.withOpacity(0.3) : Colors.grey[200]!,
+        ),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(
+              color: color.withOpacity(0.1),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(icon, color: color),
+          ),
+          SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  name,
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                  ),
+                ),
+                Text(
+                  description,
+                  style: TextStyle(
+                    color: Colors.grey[600],
+                    fontSize: 13,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Switch(
+            value: isActive,
+            onChanged: (value) {
+              setState(() => _paymentMethods[methodId] = value);
+            },
+            activeColor: color,
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// 🏷️ Area Chip
+  Widget _buildAreaChip(String area) {
+    return Chip(
+      label: Text(area),
+      deleteIcon: Icon(Icons.close, size: 18),
+      onDeleted: () {},
+      backgroundColor: Color(0xFF6C63FF).withOpacity(0.1),
+      labelStyle: TextStyle(color: Color(0xFF6C63FF)),
+      deleteIconColor: Color(0xFF6C63FF),
+    );
+  }
+
+  /// 🖼️ Placeholder Logo
+  Widget _buildPlaceholderLogo() {
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Icon(
+          Icons.restaurant,
+          size: 60,
+          color: Colors.grey[400],
+        ),
+        SizedBox(height: 12),
+        Text(
+          'اضغط لرفع اللوجو',
+          style: TextStyle(
+            color: Colors.grey[500],
+            fontSize: 14,
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// 📤 Image Upload Card
+  Widget _buildImageUploadCard({
+    required String title,
+    required String subtitle,
+    required IconData icon,
+  }) {
+    return Container(
+      padding: EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.grey[300]!),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 60,
+            height: 60,
+            decoration: BoxDecoration(
+              color: Colors.grey[100],
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(icon, color: Colors.grey[600]),
+          ),
+          SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
+                Text(
+                  subtitle,
+                  style: TextStyle(
+                    color: Colors.grey[600],
+                    fontSize: 13,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          IconButton(
+            icon: Icon(Icons.upload, color: Color(0xFF6C63FF)),
+            onPressed: () {},
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// 🖼️ Pick Logo Image
+  Future<void> _pickLogoImage() async {
+    final picker = ImagePicker();
+    final image = await picker.pickImage(source: ImageSource.gallery);
+
+    if (image != null) {
+      setState(() => _isUploadingLogo = true);
+
+      try {
+        // Upload to Firebase Storage
+        final ref = FirebaseStorage.instance
+            .ref()
+            .child('logos')
+            .child('restaurant_logo_${DateTime.now().millisecondsSinceEpoch}.jpg');
+
+        await ref.putData(await image.readAsBytes());
+        final url = await ref.getDownloadURL();
+
+        setState(() {
+          _logoUrl = url;
+          _isUploadingLogo = false;
+        });
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('✅ تم رفع اللوجو بنجاح')),
+        );
+      } catch (e) {
+        setState(() => _isUploadingLogo = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('❌ خطأ: $e')),
+        );
+      }
+    }
+  }
+
+  /// 📷 Take Logo Photo
+  Future<void> _takeLogoPhoto() async {
+    final picker = ImagePicker();
+    final image = await picker.pickImage(source: ImageSource.camera);
+
+    if (image != null) {
+      await _pickLogoImage();
+    }
+  }
+
+  /// 💾 Save Settings
+  Future<void> _saveSettings() async {
+    setState(() => _isSaving = true);
+
+    final provider = Provider.of<AdminSettingsProvider>(context, listen: false);
+
+    // Update Restaurant Info
+    provider.updateRestaurantSettings({
+      'name': _nameController.text,
+      'nameEn': _nameEnController.text,
+      'type': _typeController.text,
+      'phone': _phoneController.text,
+      'whatsapp': _whatsappController.text,
+      'email': _emailController.text,
+      'address': _addressController.text,
+      'logoUrl': _logoUrl,
+    });
+
+    // Update Payment Settings
+    provider.updatePaymentSettings({
+      'methods': _paymentMethods,
+      'walletNumbers': {
+        PaymentMethods.vodafoneCash: _vodafoneController.text,
+        PaymentMethods.orangeCash: _orangeController.text,
+        PaymentMethods.etisalatCash: _etisalatController.text,
+        PaymentMethods.wePay: _weController.text,
+        PaymentMethods.instaPay: _instaPayController.text,
+      },
+      'bankDetails': {
+        'bankName': _bankNameController.text,
+        'accountNumber': _bankAccountController.text,
+        'iban': _bankIbanController.text,
+      },
+    });
+
+    // Update Delivery Settings
+    provider.updateDeliverySettings({
+      'fee': double.tryParse(_deliveryFeeController.text) ?? 15.0,
+      'estimatedMinutes': int.tryParse(_deliveryTimeController.text) ?? 45,
+      'minOrder': double.tryParse(_minOrderController.text) ?? 0.0,
+    });
+
+    // Update Theme
+    provider.updateThemeSettings({
+      'primaryColor': _selectedColor ?? '#6C63FF',
+    });
+
+    // Save to Firebase
+    final success = await provider.saveSettings();
+
+    setState(() => _isSaving = false);
+
+    if (success) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('✅ تم حفظ الإعدادات بنجاح!'),
+          backgroundColor: Colors.green,
+        ),
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('❌ فشل في حفظ الإعدادات'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _nameEnController.dispose();
+    _typeController.dispose();
+    _phoneController.dispose();
+    _whatsappController.dispose();
+    _emailController.dispose();
+    _addressController.dispose();
+    _vodafoneController.dispose();
+    _orangeController.dispose();
+    _etisalatController.dispose();
+    _weController.dispose();
+    _instaPayController.dispose();
+    _bankNameController.dispose();
+    _bankAccountController.dispose();
+    _bankIbanController.dispose();
+    _deliveryFeeController.dispose();
+    _deliveryTimeController.dispose();
+    _minOrderController.dispose();
+    super.dispose();
+  }
+}

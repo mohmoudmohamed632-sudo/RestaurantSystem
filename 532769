@@ -1,0 +1,207 @@
+# 🍽️ Restaurant App UI/UX Design System
+
+A comprehensive Flutter Design System for Restaurant Management Applications.
+
+## 📱 Supported Platforms
+- ✅ iOS
+- ✅ Android
+- ✅ Web
+- ✅ Desktop
+
+## 🎨 Features
+
+### Theme System
+- Light & Dark Mode
+- Admin Theme
+- Delivery Theme
+- Custom Color Palette
+
+### Responsive Design
+- Mobile (360px+)
+- Tablet (600px+)
+- Desktop (1200px+)
+
+### Accessibility
+- Screen Reader Support
+- Large Text Mode
+- High Contrast Mode
+- Semantic Labels
+
+### Animations
+- Fade In/Out
+- Slide Up/Down/Left/Right
+- Scale In/Out
+- Bounce
+- Shake
+- Hero Transitions
+
+## 📁 File Structure
+
+```
+lib/
+├── app_colors.dart          # Complete color palette
+├── app_text_styles.dart     # Typography system
+├── app_dimensions.dart      # Responsive dimensions
+├── app_theme.dart           # Light & Dark themes
+├── app_animations.dart      # Animation utilities
+├── app_widgets.dart         # Custom widgets
+├── app_accessibility.dart   # Accessibility support
+└── main_example.dart        # Example usage
+```
+
+## 🚀 Getting Started
+
+### 1. Add Files to Your Project
+Copy all files to your `lib/` directory.
+
+### 2. Update pubspec.yaml
+```yaml
+dependencies:
+  flutter:
+    sdk: flutter
+  google_fonts: ^6.1.0  # For Poppins font
+```
+
+### 3. Use in Your App
+```dart
+import 'app_theme.dart';
+
+MaterialApp(
+  theme: AppTheme.lightTheme,
+  darkTheme: AppTheme.darkTheme,
+  themeMode: ThemeMode.system,
+  home: YourScreen(),
+);
+```
+
+## 🎨 Color Palette
+
+### Primary Colors
+- Primary: `#6C63FF` (Purple)
+- Secondary: `#2E7D32` (Green)
+- Accent: `#FFD93D` (Yellow)
+
+### Semantic Colors
+- Success: `#10B981`
+- Warning: `#F59E0B`
+- Error: `#EF4444`
+- Info: `#3B82F6`
+
+## 📐 Responsive Breakpoints
+
+| Breakpoint | Width |
+|------------|-------|
+| Small | < 360px |
+| Medium | 360px - 600px |
+| Large | 600px - 1200px |
+| Desktop | > 1200px |
+
+## ♿ Accessibility Features
+
+- Screen reader support with semantic labels
+- Dynamic text scaling
+- High contrast mode
+- Focus management
+- Reduced motion support
+
+## 🎯 Custom Widgets
+
+### Buttons
+- Primary, Secondary, Outlined, Text, Error, Success
+- Small, Medium, Large sizes
+- Loading state
+- Icon support
+
+### Cards
+- Standard Card
+- Food Card (with image, rating, price)
+- Order Card
+
+### Other Widgets
+- Search Bar
+- Quantity Selector
+- Order Status Badge
+- Empty State
+- Loading Shimmer
+
+## 🎬 Animations
+
+```dart
+// Fade In
+AppAnimations.fadeIn(child: YourWidget());
+
+// Slide Up
+AppAnimations.slideUp(child: YourWidget());
+
+// Scale In
+AppAnimations.scaleIn(child: YourWidget());
+
+// Page Transition
+Navigator.push(
+  context,
+  AppAnimations.slidePage(page: YourScreen()),
+);
+```
+
+## 🌙 Dark Mode
+
+```dart
+// Toggle dark mode
+bool isDarkMode = false;
+
+MaterialApp(
+  theme: isDarkMode ? AppTheme.darkTheme : AppTheme.lightTheme,
+);
+```
+
+## 📱 Admin & Delivery Themes
+
+```dart
+// Admin Theme
+MaterialApp(theme: AppTheme.adminTheme);
+
+// Delivery Theme
+MaterialApp(theme: AppTheme.deliveryTheme);
+```
+
+## 🔤 Fonts
+
+### Arabic
+- Cairo
+- Tajawal
+
+### English
+- Poppins
+- Inter
+
+Add to `pubspec.yaml`:
+```yaml
+flutter:
+  fonts:
+    - family: Poppins
+      fonts:
+        - asset: assets/fonts/Poppins-Regular.ttf
+        - asset: assets/fonts/Poppins-Bold.ttf
+          weight: 700
+    - family: Cairo
+      fonts:
+        - asset: assets/fonts/Cairo-Regular.ttf
+        - asset: assets/fonts/Cairo-Bold.ttf
+          weight: 700
+```
+
+## 📄 License
+
+MIT License - Free for commercial and personal use.
+
+## 🤝 Contributing
+
+Contributions are welcome! Please feel free to submit a Pull Request.
+
+## 📞 Support
+
+For support, email support@restaurantapp.com or join our Slack channel.
+
+---
+
+Made with ❤️ for Restaurant Management Systems

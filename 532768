@@ -1,0 +1,48 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'admin_settings_screen.dart';
+
+/// 🎛️ Dashboard الأدمن مع زر الإعدادات
+class AdminDashboardScreen extends StatelessWidget {
+  const AdminDashboardScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('لوحة التحكم'),
+        actions: [
+          // ⚙️ زر الإعدادات
+          IconButton(
+            icon: Icon(Icons.settings, color: Colors.white),
+            tooltip: 'إعدادات المطعم',
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => AdminSettingsScreen()),
+              );
+            },
+          ),
+        ],
+      ),
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.admin_panel_settings, size: 80, color: Colors.grey[400]),
+            SizedBox(height: 16),
+            Text(
+              'لوحة تحكم الأدمن',
+              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+            ),
+            SizedBox(height: 8),
+            Text(
+              'اضغط على ⚙️ فوق عشان تفتح الإعدادات',
+              style: TextStyle(color: Colors.grey[600]),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

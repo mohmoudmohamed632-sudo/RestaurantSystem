@@ -1,0 +1,283 @@
+import 'package:flutter/material.dart';
+
+/// 🏦 طرق الدفع المتاحة في التطبيق
+/// All payment methods ready for activation
+class PaymentMethods {
+  // 💳 بطاقات
+  static const String creditCard = 'credit_card';
+  static const String debitCard = 'debit_card';
+
+  // 📱 محافظ إلكترونية
+  static const String instaPay = 'instapay';           // ✅ انستا باي
+  static const String vodafoneCash = 'vodafone_cash';  // ✅ فودافون كاش
+  static const String orangeCash = 'orange_cash';      // ✅ أورانج كاش
+  static const String etisalatCash = 'etisalat_cash';  // ✅ اتصالات كاش
+  static const String wePay = 'we_pay';                // ✅ وي باي
+
+  // 💵 نقدي
+  static const String cashOnDelivery = 'cash_on_delivery';
+  static const String cashPickup = 'cash_pickup';
+
+  // 🏦 تحويل بنكي
+  static const String bankTransfer = 'bank_transfer';
+
+  // 📲 QR Code
+  static const String qrCode = 'qr_code';
+
+  /// Get all available payment methods
+  static List<Map<String, dynamic>> getAllMethods(BuildContext context) {
+    return [
+      {
+        'id': instaPay,
+        'name': 'انستا باي',
+        'nameEn': 'InstaPay',
+        'icon': 'assets/icons/instapay.png',
+        'color': Color(0xFF6C63FF),
+        'description': 'تحويل فوري عبر انستا باي',
+        'descriptionEn': 'Instant transfer via InstaPay',
+        'isActive': true,
+        'requiresPhone': true,
+        'phonePrefix': '+20',
+        'transactionFee': 0.0,
+        'maxAmount': 50000.0,
+        'processingTime': 'فوري',
+      },
+      {
+        'id': vodafoneCash,
+        'name': 'فودافون كاش',
+        'nameEn': 'Vodafone Cash',
+        'icon': 'assets/icons/vodafone.png',
+        'color': Color(0xFFE60000),
+        'description': 'دفع عبر محفظة فودافون كاش',
+        'descriptionEn': 'Pay via Vodafone Cash wallet',
+        'isActive': true,
+        'requiresPhone': true,
+        'phonePrefix': '+20',
+        'transactionFee': 0.0,
+        'maxAmount': 30000.0,
+        'processingTime': 'فوري',
+      },
+      {
+        'id': orangeCash,
+        'name': 'أورانج كاش',
+        'nameEn': 'Orange Cash',
+        'icon': 'assets/icons/orange.png',
+        'color': Color(0xFFFF6600),
+        'description': 'دفع عبر محفظة أورانج كاش',
+        'descriptionEn': 'Pay via Orange Cash wallet',
+        'isActive': true,
+        'requiresPhone': true,
+        'phonePrefix': '+20',
+        'transactionFee': 0.0,
+        'maxAmount': 30000.0,
+        'processingTime': 'فوري',
+      },
+      {
+        'id': etisalatCash,
+        'name': 'اتصالات كاش',
+        'nameEn': 'Etisalat Cash',
+        'icon': 'assets/icons/etisalat.png',
+        'color': Color(0xFF00A4E4),
+        'description': 'دفع عبر محفظة اتصالات كاش',
+        'descriptionEn': 'Pay via Etisalat Cash wallet',
+        'isActive': true,
+        'requiresPhone': true,
+        'phonePrefix': '+20',
+        'transactionFee': 0.0,
+        'maxAmount': 30000.0,
+        'processingTime': 'فوري',
+      },
+      {
+        'id': wePay,
+        'name': 'وي باي',
+        'nameEn': 'WE Pay',
+        'icon': 'assets/icons/we.png',
+        'color': Color(0xFF6B2D5C),
+        'description': 'دفع عبر محفظة وي باي',
+        'descriptionEn': 'Pay via WE Pay wallet',
+        'isActive': true,
+        'requiresPhone': true,
+        'phonePrefix': '+20',
+        'transactionFee': 0.0,
+        'maxAmount': 30000.0,
+        'processingTime': 'فوري',
+      },
+      {
+        'id': creditCard,
+        'name': 'بطاقة ائتمان',
+        'nameEn': 'Credit Card',
+        'icon': 'assets/icons/credit_card.png',
+        'color': Color(0xFF1A1F71),
+        'description': 'Visa, MasterCard, Meeza',
+        'descriptionEn': 'Visa, MasterCard, Meeza',
+        'isActive': true,
+        'requiresPhone': false,
+        'transactionFee': 2.5,
+        'maxAmount': 100000.0,
+        'processingTime': 'فوري',
+      },
+      {
+        'id': cashOnDelivery,
+        'name': 'نقدي عند الاستلام',
+        'nameEn': 'Cash on Delivery',
+        'icon': 'assets/icons/cash.png',
+        'color': Color(0xFF2E7D32),
+        'description': 'ادفع لما الطلب يوصل',
+        'descriptionEn': 'Pay when order arrives',
+        'isActive': true,
+        'requiresPhone': false,
+        'transactionFee': 0.0,
+        'maxAmount': 50000.0,
+        'processingTime': 'عند الاستلام',
+      },
+      {
+        'id': bankTransfer,
+        'name': 'تحويل بنكي',
+        'nameEn': 'Bank Transfer',
+        'icon': 'assets/icons/bank.png',
+        'color': Color(0xFF1565C0),
+        'description': 'تحويل مباشر لحساب المطعم',
+        'descriptionEn': 'Direct transfer to restaurant account',
+        'isActive': true,
+        'requiresPhone': false,
+        'transactionFee': 0.0,
+        'maxAmount': 200000.0,
+        'processingTime': '1-2 يوم عمل',
+      },
+    ];
+  }
+
+  /// Get active payment methods only
+  static List<Map<String, dynamic>> getActiveMethods(BuildContext context) {
+    return getAllMethods(context).where((m) => m['isActive'] as bool).toList();
+  }
+
+  /// Get method by ID
+  static Map<String, dynamic>? getMethodById(String id, BuildContext context) {
+    try {
+      return getAllMethods(context).firstWhere((m) => m['id'] == id);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  /// Check if method requires phone number
+  static bool requiresPhone(String methodId) {
+    final phoneMethods = [instaPay, vodafoneCash, orangeCash, etisalatCash, wePay];
+    return phoneMethods.contains(methodId);
+  }
+
+  /// Get wallet USSD codes (for reference)
+  static Map<String, String> getUSSDCodes() {
+    return {
+      vodafoneCash: '*9#',
+      orangeCash: '#102#',
+      etisalatCash: '*11#',
+      wePay: '*9#',
+    };
+  }
+
+  /// Get wallet customer service numbers
+  static Map<String, String> getCustomerServiceNumbers() {
+    return {
+      vodafoneCash: '888',
+      orangeCash: '110',
+      etisalatCash: '333',
+      wePay: '111',
+      instaPay: '19777',
+    };
+  }
+}
+
+/// 🔴 حالات الطلب المباشر (Live Order Tracking)
+class LiveOrderStatus {
+  static const String pending = 'pending';           // ⏳ قيد الانتظار
+  static const String confirmed = 'confirmed';       // ✅ تم التأكيد
+  static const String preparing = 'preparing';       // 👨‍🍳 جاري التحضير
+  static const String ready = 'ready';             // 📦 جاهز للاستلام
+  static const String outForDelivery = 'out_for_delivery'; // 🚪 خرج للتوصيل
+  static const String nearCustomer = 'near_customer';    // 📍 بالقرب من العميل
+  static const String arrived = 'arrived';           // 🏠 وصل
+  static const String delivered = 'delivered';     // ✨ تم التوصيل
+  static const String cancelled = 'cancelled';       // ❌ ملغي
+  static const String refunded = 'refunded';         // 💸 مسترد
+
+  static List<String> get timeline => [
+    pending,
+    confirmed,
+    preparing,
+    ready,
+    outForDelivery,
+    nearCustomer,
+    arrived,
+    delivered,
+  ];
+
+  static String getStatusText(String status) {
+    final Map<String, String> statusMap = {
+      pending: 'قيد الانتظار',
+      confirmed: 'تم التأكيد',
+      preparing: 'جاري التحضير',
+      ready: 'جاهز للاستلام',
+      outForDelivery: 'خرج للتوصيل',
+      nearCustomer: 'بالقرب منك',
+      arrived: 'وصل السائق',
+      delivered: 'تم التوصيل',
+      cancelled: 'تم الإلغاء',
+      refunded: 'تم الاسترداد',
+    };
+    return statusMap[status] ?? status;
+  }
+
+  static String getStatusIcon(String status) {
+    final Map<String, String> iconMap = {
+      pending: '⏳',
+      confirmed: '✅',
+      preparing: '👨‍🍳',
+      ready: '📦',
+      outForDelivery: '🚪',
+      nearCustomer: '📍',
+      arrived: '🏠',
+      delivered: '✨',
+      cancelled: '❌',
+      refunded: '💸',
+    };
+    return iconMap[status] ?? '📋';
+  }
+
+  static Color getStatusColor(String status) {
+    final Map<String, Color> colorMap = {
+      pending: Colors.orange,
+      confirmed: Colors.blue,
+      preparing: Colors.amber,
+      ready: Colors.teal,
+      outForDelivery: Colors.indigo,
+      nearCustomer: Colors.deepPurple,
+      arrived: Colors.green,
+      delivered: Colors.green.shade700,
+      cancelled: Colors.red,
+      refunded: Colors.grey,
+    };
+    return colorMap[status] ?? Colors.grey;
+  }
+
+  static bool isActive(String status) {
+    return status != cancelled && status != delivered && status != refunded;
+  }
+
+  static bool isCancellable(String status) {
+    return [pending, confirmed].contains(status);
+  }
+}
+
+/// 🔔 إشعارات مباشرة للطلب
+class LiveNotificationTypes {
+  static const String orderStatusChanged = 'order_status_changed';
+  static const String driverAssigned = 'driver_assigned';
+  static const String driverLocationUpdate = 'driver_location_update';
+  static const String estimatedTimeUpdate = 'estimated_time_update';
+  static const String orderReady = 'order_ready';
+  static const String promoCodeApplied = 'promo_code_applied';
+  static const String paymentConfirmed = 'payment_confirmed';
+  static const String refundProcessed = 'refund_processed';
+}

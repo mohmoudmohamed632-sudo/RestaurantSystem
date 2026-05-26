@@ -1,0 +1,457 @@
+import 'package:flutter/material.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import '../constants/payment_constants.dart';
+
+/// 💳 خدمة الدفع - جاهزة للتفعيل مع كل البوابات
+/// Payment Service - Ready for activation with all gateways
+class PaymentService {
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+
+  /// 🔐 API Keys (تضاف من Firebase Remote Config أو Environment)
+  /// Add these to your Firebase Remote Config or .env file
+  static const String _instaPayMerchantId = 'YOUR_INSTAPAY_MERCHANT_ID';
+  static const String _instaPayApiKey = 'YOUR_INSTAPAY_API_KEY';
+  static const String _vodafoneMerchantCode = 'YOUR_VODAFONE_MERCHANT_CODE';
+  static const String _orangeMerchantCode = 'YOUR_ORANGE_MERCHANT_CODE';
+  static const String _etisalatMerchantCode = 'YOUR_ETISALAT_MERCHANT_CODE';
+  static const String _weMerchantCode = 'YOUR_WE_MERCHANT_CODE';
+
+  /// 📱 رقم المحفظة/التليفون للتحويل (يضاف من إعدادات المطعم في Firebase)
+  /// Wallet/Phone numbers for transfer (from restaurant settings in Firebase)
+  static Map<String, String> getWalletNumbers() {
+    return {
+      PaymentMethods.vodafoneCash: '01XXXXXXXXX',  // رقم فودافون كاش
+      PaymentMethods.orangeCash: '01XXXXXXXXX',    // رقم أورانج كاش
+      PaymentMethods.etisalatCash: '01XXXXXXXXX',  // رقم اتصالات كاش
+      PaymentMethods.wePay: '01XXXXXXXXX',          // رقم وي باي
+      PaymentMethods.instaPay: 'instapay@username',  // يوزر انستا باي
+    };
+  }
+
+  /// 💳 معالجة الدفع
+  /// Process payment based on method
+  Future<Map<String, dynamic>> processPayment({
+    required String methodId,
+    required double amount,
+    required String orderId,
+    String? phoneNumber,
+    String? walletUsername,
+    Map<String, dynamic>? cardDetails,
+  }) async {
+    try {
+      switch (methodId) {
+        case PaymentMethods.instaPay:
+          return await _processInstaPay(
+            amount: amount,
+            orderId: orderId,
+            walletUsername: walletUsername,
+          );
+
+        case PaymentMethods.vodafoneCash:
+          return await _processVodafoneCash(
+            amount: amount,
+            orderId: orderId,
+            phoneNumber: phoneNumber,
+          );
+
+        case PaymentMethods.orangeCash:
+          return await _processOrangeCash(
+            amount: amount,
+            orderId: orderId,
+            phoneNumber: phoneNumber,
+          );
+
+        case PaymentMethods.etisalatCash:
+          return await _processEtisalatCash(
+            amount: amount,
+            orderId: orderId,
+            phoneNumber: phoneNumber,
+          );
+
+        case PaymentMethods.wePay:
+          return await _processWePay(
+            amount: amount,
+            orderId: orderId,
+            phoneNumber: phoneNumber,
+          );
+
+        case PaymentMethods.creditCard:
+          return await _processCreditCard(
+            amount: amount,
+            orderId: orderId,
+            cardDetails: cardDetails,
+          );
+
+        case PaymentMethods.cashOnDelivery:
+          return await _processCashOnDelivery(
+            amount: amount,
+            orderId: orderId,
+          );
+
+        case PaymentMethods.bankTransfer:
+          return await _processBankTransfer(
+            amount: amount,
+            orderId: orderId,
+          );
+
+        default:
+          throw Exception('طريقة دفع غير مدعومة');
+      }
+    } catch (e) {
+      return {
+        'success': false,
+        'message': 'فشل في معالجة الدفع: \$e',
+        'transactionId': null,
+      };
+    }
+  }
+
+  /// 📲 انستا باي - جاهز للتفعيل
+  /// InstaPay - Ready for activation
+  Future<Map<String, dynamic>> _processInstaPay({
+    required double amount,
+    required String orderId,
+    String? walletUsername,
+  }) async {
+    /// TODO: تفعيل API انستا باي الحقيقي
+    /// 1. سجل حساب على https://ipn.instapay.ai/
+    /// 2. احصل على Merchant ID و API Key
+    /// 3. فعل الـ Webhook للإشعارات
+    /// 
+    /// API Endpoint: https://api.instapay.ai/v1/payment
+    /// Method: POST
+    /// Headers: Authorization: Bearer YOUR_API_KEY
+    /// Body: {
+    ///   "amount": amount,
+    ///   "currency": "EGP",
+    ///   "order_id": orderId,
+    ///   "callback_url": "https://your-app.com/callback",
+    ///   "customer_email": "customer@email.com"
+    /// }
+
+    // محاكاة للاختبار (تستبدل بالـ API الحقيقي)
+    await Future.delayed(Duration(seconds: 2));
+
+    return {
+      'success': true,
+      'message': 'تم إنشاء طلب دفع انستا باي',
+      'transactionId': 'INSTA_\${DateTime.now().millisecondsSinceEpoch}',
+      'paymentUrl': 'https://ipn.instapay.ai/pay/\$orderId', // رابط الدفع
+      'instructions': [
+        '1. افتح تطبيق انستا باي',
+        '2. اضغط على "تحويل"',
+        '3. أدخل المبلغ: \${amount.toStringAsFixed(2)} جنيه',
+        '4. أرسل إلى: \${walletUsername ?? getWalletNumbers()[PaymentMethods.instaPay]}',
+        '5. اضغط "تم الدفع" بعد الإرسال',
+      ],
+      'requiresManualConfirmation': true,
+    };
+  }
+
+  /// 📱 فودافون كاش - جاهز للتفعيل
+  /// Vodafone Cash - Ready for activation
+  Future<Map<String, dynamic>> _processVodafoneCash({
+    required double amount,
+    required String orderId,
+    String? phoneNumber,
+  }) async {
+    /// TODO: تفعيل API فودافون كاش الحقيقي
+    /// 1. تواصل مع فودافون مصر للحصول على Merchant Account
+    /// 2. احصل على Merchant Code و Integration Key
+    /// 3. فعل الـ IPN (Instant Payment Notification)
+    ///
+    /// API Documentation: https://developer.vodafone.com.eg/
+
+    await Future.delayed(Duration(seconds: 1));
+
+    return {
+      'success': true,
+      'message': 'تم إنشاء طلب دفع فودافون كاش',
+      'transactionId': 'VF_\${DateTime.now().millisecondsSinceEpoch}',
+      'instructions': [
+        '1. اطلب #9*',
+        '2. اختر "دفع"',
+        '3. أدخل رقم المطعم: \${getWalletNumbers()[PaymentMethods.vodafoneCash]}',
+        '4. أدخل المبلغ: \${amount.toStringAsFixed(2)} جنيه',
+        '5. أدخل الـ PIN',
+        '6. اضغط "تم الدفع" بعد الإرسال',
+      ],
+      'ussdCode': '*9#',
+      'requiresManualConfirmation': true,
+      'referenceNumber': orderId,
+    };
+  }
+
+  /// 📱 أورانج كاش - جاهز للتفعيل
+  /// Orange Cash - Ready for activation
+  Future<Map<String, dynamic>> _processOrangeCash({
+    required double amount,
+    required String orderId,
+    String? phoneNumber,
+  }) async {
+    /// TODO: تفعيل API أورانج كاش الحقيقي
+    /// 1. تواصل مع أورانج مصر للحصول على Merchant Account
+    /// 2. احصل على API Credentials
+
+    await Future.delayed(Duration(seconds: 1));
+
+    return {
+      'success': true,
+      'message': 'تم إنشاء طلب دفع أورانج كاش',
+      'transactionId': 'OR_\${DateTime.now().millisecondsSinceEpoch}',
+      'instructions': [
+        '1. افتح تطبيق أورانج كاش',
+        '2. اختر "تحويل"',
+        '3. أدخل رقم المطعم: \${getWalletNumbers()[PaymentMethods.orangeCash]}',
+        '4. أدخل المبلغ: \${amount.toStringAsFixed(2)} جنيه',
+        '5. اضغط "تم الدفع" بعد الإرسال',
+      ],
+      'requiresManualConfirmation': true,
+      'referenceNumber': orderId,
+    };
+  }
+
+  /// 📱 اتصالات كاش - جاهز للتفعيل
+  /// Etisalat Cash - Ready for activation
+  Future<Map<String, dynamic>> _processEtisalatCash({
+    required double amount,
+    required String orderId,
+    String? phoneNumber,
+  }) async {
+    /// TODO: تفعيل API اتصالات كاش الحقيقي
+
+    await Future.delayed(Duration(seconds: 1));
+
+    return {
+      'success': true,
+      'message': 'تم إنشاء طلب دفع اتصالات كاش',
+      'transactionId': 'ET_\${DateTime.now().millisecondsSinceEpoch}',
+      'instructions': [
+        '1. اطلب #11*',
+        '2. اختر "دفع"',
+        '3. أدخل رقم المطعم: \${getWalletNumbers()[PaymentMethods.etisalatCash]}',
+        '4. أدخل المبلغ: \${amount.toStringAsFixed(2)} جنيه',
+        '5. اضغط "تم الدفع" بعد الإرسال',
+      ],
+      'ussdCode': '*11#',
+      'requiresManualConfirmation': true,
+      'referenceNumber': orderId,
+    };
+  }
+
+  /// 📱 وي باي - جاهز للتفعيل
+  /// WE Pay - Ready for activation
+  Future<Map<String, dynamic>> _processWePay({
+    required double amount,
+    required String orderId,
+    String? phoneNumber,
+  }) async {
+    /// TODO: تفعيل API وي باي الحقيقي
+
+    await Future.delayed(Duration(seconds: 1));
+
+    return {
+      'success': true,
+      'message': 'تم إنشاء طلب دفع وي باي',
+      'transactionId': 'WE_\${DateTime.now().millisecondsSinceEpoch}',
+      'instructions': [
+        '1. افتح تطبيق WE Pay',
+        '2. اختر "تحويل"',
+        '3. أدخل رقم المطعم: \${getWalletNumbers()[PaymentMethods.wePay]}',
+        '4. أدخل المبلغ: \${amount.toStringAsFixed(2)} جنيه',
+        '5. اضغط "تم الدفع" بعد الإرسال',
+      ],
+      'requiresManualConfirmation': true,
+      'referenceNumber': orderId,
+    };
+  }
+
+  /// 💳 بطاقة ائتمان - يحتاج Stripe
+  /// Credit Card - Requires Stripe
+  Future<Map<String, dynamic>> _processCreditCard({
+    required double amount,
+    required String orderId,
+    Map<String, dynamic>? cardDetails,
+  }) async {
+    /// TODO: تفعيل Stripe
+    /// 1. سجل حساب على https://stripe.com
+    /// 2. احصل على Publishable Key و Secret Key
+    /// 3. فعل Stripe SDK في Flutter
+    /// 4. استخدم flutter_stripe package
+
+    await Future.delayed(Duration(seconds: 2));
+
+    return {
+      'success': true,
+      'message': 'جاري معالجة البطاقة...',
+      'transactionId': 'CC_\${DateTime.now().millisecondsSinceEpoch}',
+      'requiresStripe': true,
+      'stripeConfig': {
+        'publishableKey': 'pk_test_YOUR_KEY',
+        'amount': (amount * 100).toInt(), // بالسنت
+        'currency': 'egp',
+      },
+    };
+  }
+
+  /// 💵 نقدي عند الاستلام
+  /// Cash on Delivery
+  Future<Map<String, dynamic>> _processCashOnDelivery({
+    required double amount,
+    required String orderId,
+  }) async {
+    return {
+      'success': true,
+      'message': 'تم تأكيد الدفع عند الاستلام',
+      'transactionId': 'COD_\$orderId',
+      'instructions': [
+        '💵 ادفع \${amount.toStringAsFixed(2)} جنيه للسائق لما يوصل',
+        '📱 رقم الطلب: \$orderId',
+      ],
+      'requiresManualConfirmation': false,
+    };
+  }
+
+  /// 🏦 تحويل بنكي
+  /// Bank Transfer
+  Future<Map<String, dynamic>> _processBankTransfer({
+    required double amount,
+    required String orderId,
+  }) async {
+    /// TODO: أضف بيانات الحساب البنكي للمطعم
+    final bankDetails = {
+      'bankName': 'بنك المطعم',
+      'accountName': 'اسم المطعم',
+      'accountNumber': 'XXXXXXXXXXXX',
+      'iban': 'EGXXXXXXXXXXXXXXXXXXXX',
+      'branch': 'الفرع الرئيسي',
+    };
+
+    return {
+      'success': true,
+      'message': 'تم إنشاء طلب تحويل بنكي',
+      'transactionId': 'BT_\$orderId',
+      'bankDetails': bankDetails,
+      'instructions': [
+        '1. قم بالتحويل إلى:',
+        '   البنك: \${bankDetails['bankName']}',
+        '   الحساب: \${bankDetails['accountNumber']}',
+        '   IBAN: \${bankDetails['iban']}',
+        '2. المبلغ: \${amount.toStringAsFixed(2)} جنيه',
+        '3. اكتب في البيان: طلب \$orderId',
+        '4. ارسل صورة الإيصال على واتساب: 01XXXXXXXXX',
+      ],
+      'requiresManualConfirmation': true,
+      'referenceNumber': orderId,
+    };
+  }
+
+  /// ✅ تأكيد الدفع اليدوي (للكاش والمحافظ)
+  /// Manual payment confirmation (for cash and wallets)
+  Future<Map<String, dynamic>> confirmManualPayment({
+    required String orderId,
+    required String methodId,
+    required String transactionReference,
+    String? receiptImageUrl,
+  }) async {
+    try {
+      await _firestore.collection('payments').add({
+        'orderId': orderId,
+        'method': methodId,
+        'transactionReference': transactionReference,
+        'receiptImageUrl': receiptImageUrl,
+        'status': 'pending_verification',
+        'createdAt': FieldValue.serverTimestamp(),
+        'verifiedBy': null,
+        'verifiedAt': null,
+      });
+
+      // Update order payment status
+      await _firestore.collection('orders').doc(orderId).update({
+        'paymentStatus': 'pending_verification',
+        'paymentMethod': methodId,
+        'paymentReference': transactionReference,
+      });
+
+      return {
+        'success': true,
+        'message': 'تم إرسال طلب التأكيد، سيتم التحقق خلال دقائق',
+      };
+    } catch (e) {
+      return {
+        'success': false,
+        'message': 'فشل في تأكيد الدفع: \$e',
+      };
+    }
+  }
+
+  /// 🔍 التحقق من حالة الدفع
+  /// Check payment status
+  Future<Map<String, dynamic>> checkPaymentStatus(String orderId) async {
+    try {
+      final paymentDoc = await _firestore
+          .collection('payments')
+          .where('orderId', isEqualTo: orderId)
+          .orderBy('createdAt', descending: true)
+          .limit(1)
+          .get();
+
+      if (paymentDoc.docs.isEmpty) {
+        return {'status': 'not_found', 'message': 'لم يتم العثور على عملية دفع'};
+      }
+
+      final data = paymentDoc.docs.first.data();
+      return {
+        'status': data['status'],
+        'method': data['method'],
+        'transactionReference': data['transactionReference'],
+        'verifiedAt': data['verifiedAt'],
+        'verifiedBy': data['verifiedBy'],
+      };
+    } catch (e) {
+      return {'status': 'error', 'message': 'خطأ في التحقق: \$e'};
+    }
+  }
+
+  /// 📊 إحصائيات الدفع (للأدمن)
+  /// Payment statistics (for admin)
+  Future<Map<String, dynamic>> getPaymentStats({
+    DateTime? startDate,
+    DateTime? endDate,
+  }) async {
+    try {
+      Query query = _firestore.collection('payments');
+
+      if (startDate != null) {
+        query = query.where('createdAt', isGreaterThanOrEqualTo: startDate);
+      }
+      if (endDate != null) {
+        query = query.where('createdAt', isLessThanOrEqualTo: endDate);
+      }
+
+      final payments = await query.get();
+
+      final stats = {
+        'totalTransactions': payments.docs.length,
+        'byMethod': <String, int>{},
+        'byStatus': <String, int>{},
+        'totalAmount': 0.0,
+      };
+
+      for (var doc in payments.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+        final method = data['method'] as String? ?? 'unknown';
+        final status = data['status'] as String? ?? 'unknown';
+        final amount = (data['amount'] as num?)?.toDouble() ?? 0.0;
+
+        stats['byMethod'][method] = (stats['byMethod'][method] ?? 0) + 1;
+        stats['byStatus'][status] = (stats['byStatus'][status] ?? 0) + 1;
+        stats['totalAmount'] = (stats['totalAmount'] as double) + amount;
+      }
+
+      return {'success': true, 'stats': stats};
+    } catch (e) {
+      return {'success': false, 'message': 'خطأ: \$e'};
+    }
+  }
+}

@@ -1,0 +1,273 @@
+import 'package:flutter/material.dart';
+import 'app_colors.dart';
+import 'app_theme.dart';
+import 'app_widgets.dart';
+import 'app_animations.dart';
+import 'app_accessibility.dart';
+
+void main() {
+  runApp(const MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({Key? key}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Restaurant App',
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.lightTheme,
+      darkTheme: AppTheme.darkTheme,
+      themeMode: ThemeMode.system,
+      home: const HomeScreen(),
+    );
+  }
+}
+
+class HomeScreen extends StatefulWidget {
+  const HomeScreen({Key? key}) : super(key: key);
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  bool isDarkMode = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Restaurant App'),
+        actions: [
+          IconButton(
+            icon: Icon(isDarkMode ? Icons.light_mode : Icons.dark_mode),
+            onPressed: () {
+              setState(() {
+                isDarkMode = !isDarkMode;
+              });
+            },
+          ),
+        ],
+      ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Theme Toggle
+            AppCard(
+              child: Row(
+                children: [
+                  const Icon(Icons.palette, color: AppColors.primary),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Theme Mode',
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                        Text(
+                          isDarkMode ? 'Dark Mode' : 'Light Mode',
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ],
+                    ),
+                  ),
+                  Switch(
+                    value: isDarkMode,
+                    onChanged: (value) {
+                      setState(() {
+                        isDarkMode = value;
+                      });
+                    },
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+
+            // Buttons Section
+            Text('Buttons', style: Theme.of(context).textTheme.headlineSmall),
+            const SizedBox(height: 8),
+            AppAnimations.staggeredList(
+              children: [
+                AppButton(
+                  text: 'Primary Button',
+                  onPressed: () {},
+                ),
+                const SizedBox(height: 8),
+                AppButton(
+                  text: 'Secondary Button',
+                  onPressed: () {},
+                  type: ButtonType.secondary,
+                ),
+                const SizedBox(height: 8),
+                AppButton(
+                  text: 'Outlined Button',
+                  onPressed: () {},
+                  type: ButtonType.outlined,
+                ),
+                const SizedBox(height: 8),
+                AppButton(
+                  text: 'Error Button',
+                  onPressed: () {},
+                  type: ButtonType.error,
+                ),
+                const SizedBox(height: 8),
+                AppButton(
+                  text: 'Success Button',
+                  onPressed: () {},
+                  type: ButtonType.success,
+                ),
+                const SizedBox(height: 8),
+                AppButton(
+                  text: 'Loading Button',
+                  onPressed: () {},
+                  isLoading: true,
+                ),
+              ],
+            ),
+            const SizedBox(height: 24),
+
+            // Food Card Section
+            Text('Food Card', style: Theme.of(context).textTheme.headlineSmall),
+            const SizedBox(height: 8),
+            FoodCard(
+              imageUrl: 'https://via.placeholder.com/300x200',
+              name: 'Chicken Burger',
+              description: 'Delicious chicken burger with fresh vegetables',
+              price: 12.99,
+              oldPrice: 15.99,
+              rating: 4.5,
+              reviewCount: 128,
+              onAddToCart: () {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  AppAccessibility.accessibleSnackBar(
+                    message: 'Added to cart!',
+                    actionLabel: 'Undo',
+                    onAction: () {},
+                  ),
+                );
+              },
+            ),
+            const SizedBox(height: 24),
+
+            // Order Status Section
+            Text('Order Status', style: Theme.of(context).textTheme.headlineSmall),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                OrderStatusBadge(status: 'Pending'),
+                OrderStatusBadge(status: 'Preparing'),
+                OrderStatusBadge(status: 'Ready'),
+                OrderStatusBadge(status: 'Out for Delivery'),
+                OrderStatusBadge(status: 'Delivered'),
+                OrderStatusBadge(status: 'Cancelled'),
+              ],
+            ),
+            const SizedBox(height: 24),
+
+            // Animations Section
+            Text('Animations', style: Theme.of(context).textTheme.headlineSmall),
+            const SizedBox(height: 8),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: [
+                AppAnimations.fadeIn(
+                  child: AppCard(
+                    child: Padding(
+                      padding: EdgeInsets.all(16),
+                      child: Text('Fade In'),
+                    ),
+                  ),
+                ),
+                AppAnimations.slideUp(
+                  child: AppCard(
+                    child: Padding(
+                      padding: EdgeInsets.all(16),
+                      child: Text('Slide Up'),
+                    ),
+                  ),
+                ),
+                AppAnimations.scaleIn(
+                  child: AppCard(
+                    child: Padding(
+                      padding: EdgeInsets.all(16),
+                      child: Text('Scale In'),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 24),
+
+            // Accessibility Section
+            Text('Accessibility', style: Theme.of(context).textTheme.headlineSmall),
+            const SizedBox(height: 8),
+            AppCard(
+              child: Column(
+                children: [
+                  ListTile(
+                    leading: Icon(Icons.accessibility_new, color: AppColors.primary),
+                    title: Text('Screen Reader Support'),
+                    subtitle: Text('All widgets are accessible'),
+                  ),
+                  ListTile(
+                    leading: Icon(Icons.text_fields, color: AppColors.secondary),
+                    title: Text('Large Text Support'),
+                    subtitle: Text('Dynamic text scaling'),
+                  ),
+                  ListTile(
+                    leading: Icon(Icons.contrast, color: AppColors.accent),
+                    title: Text('High Contrast Mode'),
+                    subtitle: Text('Enhanced visibility'),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 24),
+
+            // Empty State
+            Text('Empty State', style: Theme.of(context).textTheme.headlineSmall),
+            const SizedBox(height: 8),
+            EmptyState(
+              icon: Icons.shopping_cart_outlined,
+              title: 'Your cart is empty',
+              subtitle: 'Start adding items to your cart',
+              buttonText: 'Browse Menu',
+              onButtonPressed: () {},
+            ),
+          ],
+        ),
+      ),
+      bottomNavigationBar: BottomNavigationBar(
+        currentIndex: 0,
+        onTap: (index) {},
+        items: const [
+          BottomNavigationBarItem(
+            icon: Icon(Icons.home),
+            label: 'Home',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.search),
+            label: 'Search',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.shopping_cart),
+            label: 'Cart',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.person),
+            label: 'Profile',
+          ),
+        ],
+      ),
+    );
+  }
+}

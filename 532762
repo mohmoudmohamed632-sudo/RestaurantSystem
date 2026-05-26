@@ -1,0 +1,353 @@
+import 'dart:async';
+import 'package:flutter/material.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
+import '../constants/payment_constants.dart';
+
+/// 🚀 خدمة تتبع الطلب المباشر (Live Order Tracking)
+/// Real-time order tracking with Firebase
+class LiveOrderService {
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+
+  StreamSubscription? _orderSubscription;
+  StreamSubscription? _driverLocationSubscription;
+
+  /// 🔔 الاستماع للتغييرات المباشرة للطلب
+  /// Listen to real-time order changes
+  Stream<DocumentSnapshot> listenToOrder(String orderId) {
+    return _firestore
+        .collection('orders')
+        .doc(orderId)
+        .snapshots();
+  }
+
+  /// 📍 الاستماع لموقع السائق
+  /// Listen to driver location
+  Stream<DocumentSnapshot> listenToDriverLocation(String driverId) {
+    return _firestore
+        .collection('drivers')
+        .doc(driverId)
+        .collection('location')
+        .doc('current')
+        .snapshots();
+  }
+
+  /// 🗺️ الحصول على موقع السائق الحالي
+  /// Get driver current location
+  Future<LatLng?> getDriverLocation(String driverId) async {
+    try {
+      final doc = await _firestore
+          .collection('drivers')
+          .doc(driverId)
+          .collection('location')
+          .doc('current')
+          .get();
+
+      if (doc.exists) {
+        final data = doc.data() as Map<String, dynamic>;
+        return LatLng(
+          data['latitude'] as double,
+          data['longitude'] as double,
+        );
+      }
+      return null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  /// ⏱️ حساب الوقت المتوقع للوصول
+  /// Calculate estimated arrival time
+  Future<int> calculateETA({
+    required LatLng driverLocation,
+    required LatLng customerLocation,
+    required String orderStatus,
+  }) async {
+    // Base preparation time by status
+    final Map<String, int> preparationMinutes = {
+      LiveOrderStatus.pending: 45,
+      LiveOrderStatus.confirmed: 40,
+      LiveOrderStatus.preparing: 30,
+      LiveOrderStatus.ready: 20,
+      LiveOrderStatus.outForDelivery: 15,
+      LiveOrderStatus.nearCustomer: 5,
+      LiveOrderStatus.arrived: 0,
+      LiveOrderStatus.delivered: 0,
+    };
+
+    int baseMinutes = preparationMinutes[orderStatus] ?? 30;
+
+    // Add travel time calculation (simplified)
+    // In production, use Google Maps Distance Matrix API
+    final distance = _calculateDistance(driverLocation, customerLocation);
+    final travelMinutes = (distance / 0.5).ceil(); // ~30 km/h average
+
+    if (orderStatus == LiveOrderStatus.outForDelivery ||
+        orderStatus == LiveOrderStatus.nearCustomer) {
+      return travelMinutes;
+    }
+
+    return baseMinutes + travelMinutes;
+  }
+
+  /// 📏 حساب المسافة بين نقطتين (Haversine formula)
+  /// Calculate distance between two points
+  double _calculateDistance(LatLng point1, LatLng point2) {
+    const double earthRadius = 6371; // km
+
+    final lat1Rad = point1.latitude * (3.14159 / 180);
+    final lat2Rad = point2.latitude * (3.14159 / 180);
+    final deltaLat = (point2.latitude - point1.latitude) * (3.14159 / 180);
+    final deltaLng = (point2.longitude - point1.longitude) * (3.14159 / 180);
+
+    final a = (deltaLat / 2).sin() * (deltaLat / 2).sin() +
+        lat1Rad.cos() * lat2Rad.cos() *
+        (deltaLng / 2).sin() * (deltaLng / 2).sin();
+
+    final c = 2 * (a.sqrt());
+
+    return earthRadius * c;
+  }
+
+  /// 🔔 إرسال إشعار تغيير حالة الطلب
+  /// Send order status change notification
+  Future<void> sendStatusNotification({
+    required String orderId,
+    required String userId,
+    required String newStatus,
+    String? driverName,
+    String? driverPhone,
+  }) async {
+    final statusText = LiveOrderStatus.getStatusText(newStatus);
+    final statusIcon = LiveOrderStatus.getStatusIcon(newStatus);
+
+    // Save notification to Firestore
+    await _firestore.collection('notifications').add({
+      'userId': userId,
+      'orderId': orderId,
+      'type': LiveNotificationTypes.orderStatusChanged,
+      'title': '\$statusIcon تحديث الطلب #\$orderId',
+      'body': 'الطلب الآن: \$statusText',
+      'status': newStatus,
+      'driverName': driverName,
+      'driverPhone': driverPhone,
+      'createdAt': FieldValue.serverTimestamp(),
+      'read': false,
+      'data': {
+        'orderId': orderId,
+        'status': newStatus,
+        'screen': 'order_tracking',
+      },
+    });
+
+    // Update order with notification sent
+    await _firestore.collection('orders').doc(orderId).update({
+      'lastNotificationStatus': newStatus,
+      'lastNotificationAt': FieldValue.serverTimestamp(),
+    });
+  }
+
+  /// 📍 تحديث موقع السائق (يُستخدم من تطبيق السائق)
+  /// Update driver location (called from driver app)
+  Future<void> updateDriverLocation({
+    required String driverId,
+    required String orderId,
+    required LatLng location,
+    required double speed,
+    required double heading,
+  }) async {
+    await _firestore
+        .collection('drivers')
+        .doc(driverId)
+        .collection('location')
+        .doc('current')
+        .set({
+          'latitude': location.latitude,
+          'longitude': location.longitude,
+          'speed': speed,
+          'heading': heading,
+          'orderId': orderId,
+          'timestamp': FieldValue.serverTimestamp(),
+          'accuracy': 0.0,
+        });
+
+    // Also update in order document for quick access
+    await _firestore.collection('orders').doc(orderId).update({
+      'driverLocation': {
+        'latitude': location.latitude,
+        'longitude': location.longitude,
+        'timestamp': FieldValue.serverTimestamp(),
+      },
+    });
+  }
+
+  /// 🎯 الحصول على مسار الطلب (Timeline)
+  /// Get order timeline
+  Future<List<Map<String, dynamic>>> getOrderTimeline(String orderId) async {
+    final orderDoc = await _firestore.collection('orders').doc(orderId).get();
+
+    if (!orderDoc.exists) return [];
+
+    final data = orderDoc.data() as Map<String, dynamic>;
+    final statusHistory = data['statusHistory'] as List<dynamic>? ?? [];
+
+    return statusHistory.map((item) => {
+      'status': item['status'],
+      'timestamp': item['timestamp'],
+      'note': item['note'] ?? '',
+      'changedBy': item['changedBy'] ?? 'system',
+    }).toList();
+  }
+
+  /// 🏁 تغيير حالة الطلب (يُستخدم من تطبيق الأدمن/السائق)
+  /// Change order status (called from admin/driver app)
+  Future<void> updateOrderStatus({
+    required String orderId,
+    required String newStatus,
+    required String changedBy,
+    String? note,
+    String? driverId,
+    String? driverName,
+    String? driverPhone,
+  }) async {
+    final orderRef = _firestore.collection('orders').doc(orderId);
+
+    await _firestore.runTransaction((transaction) async {
+      final orderDoc = await transaction.get(orderRef);
+
+      if (!orderDoc.exists) throw Exception('Order not found');
+
+      final data = orderDoc.data() as Map<String, dynamic>;
+      final currentStatus = data['status'] as String;
+
+      // Validate status transition
+      if (!_isValidStatusTransition(currentStatus, newStatus)) {
+        throw Exception('Invalid status transition from \$currentStatus to \$newStatus');
+      }
+
+      // Update order
+      transaction.update(orderRef, {
+        'status': newStatus,
+        'updatedAt': FieldValue.serverTimestamp(),
+        'driverId': driverId ?? data['driverId'],
+        'driverName': driverName ?? data['driverName'],
+        'driverPhone': driverPhone ?? data['driverPhone'],
+      });
+
+      // Add to history
+      final historyRef = orderRef.collection('history').doc();
+      transaction.set(historyRef, {
+        'status': newStatus,
+        'previousStatus': currentStatus,
+        'timestamp': FieldValue.serverTimestamp(),
+        'changedBy': changedBy,
+        'note': note ?? '',
+      });
+    });
+
+    // Send notification
+    final orderDoc = await orderRef.get();
+    final userId = (orderDoc.data() as Map<String, dynamic>)['userId'] as String;
+
+    await sendStatusNotification(
+      orderId: orderId,
+      userId: userId,
+      newStatus: newStatus,
+      driverName: driverName,
+      driverPhone: driverPhone,
+    );
+  }
+
+  /// ✅ التحقق من صحة انتقال الحالة
+  /// Validate status transition
+  bool _isValidStatusTransition(String current, String next) {
+    final validTransitions = {
+      LiveOrderStatus.pending: [LiveOrderStatus.confirmed, LiveOrderStatus.cancelled],
+      LiveOrderStatus.confirmed: [LiveOrderStatus.preparing, LiveOrderStatus.cancelled],
+      LiveOrderStatus.preparing: [LiveOrderStatus.ready, LiveOrderStatus.cancelled],
+      LiveOrderStatus.ready: [LiveOrderStatus.outForDelivery, LiveOrderStatus.cancelled],
+      LiveOrderStatus.outForDelivery: [LiveOrderStatus.nearCustomer, LiveOrderStatus.cancelled],
+      LiveOrderStatus.nearCustomer: [LiveOrderStatus.arrived, LiveOrderStatus.cancelled],
+      LiveOrderStatus.arrived: [LiveOrderStatus.delivered, LiveOrderStatus.cancelled],
+      LiveOrderStatus.delivered: [],
+      LiveOrderStatus.cancelled: [LiveOrderStatus.refunded],
+      LiveOrderStatus.refunded: [],
+    };
+
+    return validTransitions[current]?.contains(next) ?? false;
+  }
+
+  /// 🗑️ إلغاء الاشتراكات
+  /// Cancel subscriptions
+  void dispose() {
+    _orderSubscription?.cancel();
+    _driverLocationSubscription?.cancel();
+  }
+}
+
+/// 📊 نموذج بيانات الطلب المباشر
+/// Live order data model
+class LiveOrderData {
+  final String orderId;
+  final String status;
+  final String? driverId;
+  final String? driverName;
+  final String? driverPhone;
+  final String? driverImage;
+  final LatLng? driverLocation;
+  final LatLng? customerLocation;
+  final LatLng? restaurantLocation;
+  final int estimatedMinutes;
+  final double? distance;
+  final List<Map<String, dynamic>> timeline;
+  final DateTime? estimatedArrival;
+  final bool isActive;
+
+  LiveOrderData({
+    required this.orderId,
+    required this.status,
+    this.driverId,
+    this.driverName,
+    this.driverPhone,
+    this.driverImage,
+    this.driverLocation,
+    this.customerLocation,
+    this.restaurantLocation,
+    this.estimatedMinutes = 0,
+    this.distance,
+    this.timeline = const [],
+    this.estimatedArrival,
+    this.isActive = true,
+  });
+
+  factory LiveOrderData.fromFirestore(DocumentSnapshot doc) {
+    final data = doc.data() as Map<String, dynamic>;
+
+    LatLng? parseLocation(Map<String, dynamic>? loc) {
+      if (loc == null) return null;
+      return LatLng(
+        (loc['latitude'] as num).toDouble(),
+        (loc['longitude'] as num).toDouble(),
+      );
+    }
+
+    return LiveOrderData(
+      orderId: doc.id,
+      status: data['status'] ?? LiveOrderStatus.pending,
+      driverId: data['driverId'],
+      driverName: data['driverName'],
+      driverPhone: data['driverPhone'],
+      driverImage: data['driverImage'],
+      driverLocation: parseLocation(data['driverLocation'] as Map<String, dynamic>?),
+      customerLocation: parseLocation(data['customerLocation'] as Map<String, dynamic>?),
+      restaurantLocation: parseLocation(data['restaurantLocation'] as Map<String, dynamic>?),
+      estimatedMinutes: data['estimatedMinutes'] ?? 0,
+      distance: (data['distance'] as num?)?.toDouble(),
+      timeline: (data['timeline'] as List<dynamic>? ?? [])
+          .map((e) => e as Map<String, dynamic>)
+          .toList(),
+      estimatedArrival: (data['estimatedArrival'] as Timestamp?)?.toDate(),
+      isActive: LiveOrderStatus.isActive(data['status'] ?? ''),
+    );
+  }
+}
